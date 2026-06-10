@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="國字部件">
+<title>國字部件學習</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+:root{
+  --ink:#1a1a1a;--ink2:#555;--ink3:#999;
+  --bg:#f7f6f3;--surface:#fff;--surface2:#f0efe9;--surface3:#e8e6df;
+  --border:#e0ddd5;--border2:#ccc9bf;
+  --purple:#534AB7;--purple-light:#EEEDFE;--purple-dark:#3C3489;
+  --teal:#0F6E56;--teal-light:#E1F5EE;--teal-dark:#085041;
+  --amber:#854F0B;--amber-light:#FAEEDA;
+  --coral:#993C1D;--coral-light:#FAECE7;
+  --green:#3B6D11;--green-light:#EAF3DE;
+  --blue:#185FA5;--blue-light:#E6F1FB;
+  --radius:14px;--radius-sm:10px;--radius-xs:8px;
+  --shadow:0 1px 3px rgba(0,0,0,.08);
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#f0ede8;--ink2:#b0aa9f;--ink3:#787068;
+    --bg:#1a1917;--surface:#252320;--surface2:#2e2c28;--surface3:#383530;
+    --border:#3a3830;--border2:#4a4840;
+    --purple:#7B72D4;--purple-light:#2a2650;--purple-dark:#AFA9EC;
+    --teal:#2DB88A;--teal-light:#0a2e22;--teal-dark:#9FE1CB;
+    --amber:#EF9F27;--amber-light:#2a1e06;
+    --coral:#F0997B;--coral-light:#2e1208;
+    --green:#97C459;--green-light:#1a2e08;
+    --blue:#85B7EB;--blue-light:#0a1e36;
+  }
+}
+
+/* ── 整體佈局 ── */
+.app-shell{display:flex;flex-direction:column;height:100svh;max-width:680px;margin:0 auto;background:var(--bg)}
+.app-header{padding:16px 16px 0;flex-shrink:0}
+.app-title{font-size:18px;font-weight:600;color:var(--ink);letter-spacing:-.3px}
+.app-subtitle{font-size:12px;color:var(--ink3);margin-top:2px}
+.tab-bar{display:flex;gap:0;padding:12px 16px 0;flex-shrink:0;border-bottom:1px solid var(--border)}
+.tab{flex:1;padding:10px 4px;border:none;background:none;font-size:14px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab i{font-size:16px}
+.tab.active{color:var(--purple);border-bottom:2px solid var(--purple);font-weight:500}
+.content-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px}
+.panel{display:none}.panel.active{display:block}
+
+/* ── 搜尋 & 篩選 ── */
+.search-wrap{position:relative;margin-bottom:12px}
+.search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--ink3)}
+.search-input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:15px;background:var(--surface);color:var(--ink);outline:none}
+.search-input:focus{border-color:var(--purple)}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-label{font-size:12px;color:var(--ink3)}
+.filter-btn{padding:5px 12px;border:1px solid var(--border2);border-radius:20px;background:var(--surface);font-size:12px;cursor:pointer;color:var(--ink2);transition:all .15s;white-space:nowrap}
+.filter-btn.on{background:var(--purple-light);border-color:var(--purple);color:var(--purple-dark)}
+
+/* 冊次篩選 */
+.book-row{display:flex;gap:6px;margin-bottom:14px}
+.book-btn{flex:1;padding:7px 4px;border:1px solid var(--border2);border-radius:var(--radius-xs);background:var(--surface);font-size:13px;cursor:pointer;color:var(--ink2);text-align:center;transition:all .15s}
+.book-btn.on{background:var(--purple-light);border-color:var(--purple);color:var(--purple-dark);font-weight:500}
+
+/* ── 字卡格子 ── */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+@media(min-width:400px){.char-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+.char-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 8px;cursor:pointer;transition:border-color .15s,transform .08s;user-select:none;-webkit-user-select:none;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.char-card:active{transform:scale(.97)}
+.char-card.flipped{border-color:var(--purple);background:var(--purple-light)}
+.card-front,.card-back{width:100%;text-align:center}
+.card-back{display:none}
+.char-card.flipped .card-front{display:none}
+.char-card.flipped .card-back{display:block}
+.big-char{font-size:38px;line-height:1;margin-bottom:5px;color:var(--ink)}
+.char-zyin{font-size:13px;color:var(--ink2);letter-spacing:.5px;margin-bottom:2px}
+.char-lesson{font-size:10px;color:var(--ink3)}
+.back-char{font-size:26px;line-height:1;margin-bottom:4px;color:var(--ink)}
+.back-zyin{font-size:12px;color:var(--ink2);margin-bottom:6px}
+.parts-row{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:5px}
+.tag{font-size:10px;padding:2px 6px;border-radius:8px;font-weight:500;white-space:nowrap}
+.tag.sem{background:var(--teal-light);color:var(--teal-dark)}
+.tag.pho{background:var(--amber-light);color:var(--amber)}
+.tag.str{background:var(--purple-light);color:var(--purple-dark)}
+.card-meaning{font-size:10px;color:var(--ink2);line-height:1.4;margin-bottom:5px}
+.stroke-btn{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--blue);background:var(--blue-light);border:none;border-radius:6px;padding:3px 7px;cursor:pointer;text-decoration:none}
+.empty-state{text-align:center;padding:40px 20px;color:var(--ink3);font-size:14px}
+
+/* ── 部件家族 ── */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.comp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
+.comp-card:active{transform:scale(.97)}
+.comp-card.sel{border-color:var(--purple);background:var(--purple-light)}
+.comp-char{font-size:26px;color:var(--ink);margin-bottom:2px}
+.comp-radical{font-size:10px;color:var(--ink3);min-height:14px}
+.comp-count{font-size:11px;color:var(--purple);font-weight:500}
+.detail-box{background:var(--surface2);border-radius:var(--radius);padding:14px;margin-bottom:14px;border:1px solid var(--border)}
+.detail-title{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:10px}
+.family-row{display:flex;flex-wrap:wrap;gap:8px}
+.fam-char{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xs);padding:8px 10px;cursor:pointer;transition:border-color .15s;min-width:48px}
+.fam-char:active{transform:scale(.95)}
+.fam-char:hover{border-color:var(--purple)}
+.fam-ch{font-size:22px;color:var(--ink)}
+.fam-zy{font-size:10px;color:var(--ink3)}
+.detail-hint{margin-top:10px;font-size:11px;color:var(--ink3)}
+
+/* ── 測驗 ── */
+.score-row{display:flex;gap:8px;margin-bottom:14px}
+.score-card{flex:1;background:var(--surface);border-radius:var(--radius-sm);padding:10px;text-align:center;border:1px solid var(--border)}
+.score-num{font-size:22px;font-weight:600;color:var(--ink)}
+.score-label{font-size:11px;color:var(--ink3);margin-top:1px}
+.progress-bar{height:5px;background:var(--surface3);border-radius:3px;margin-bottom:16px;overflow:hidden}
+.progress-fill{height:100%;background:var(--purple);border-radius:3px;transition:width .4s}
+.qtype-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.qtype-btn{padding:7px 12px;border:1px solid var(--border2);border-radius:20px;background:var(--surface);font-size:12px;cursor:pointer;color:var(--ink2);white-space:nowrap}
+.qtype-btn.on{background:var(--teal-light);border-color:var(--teal);color:var(--teal-dark)}
+.quiz-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:20px 16px;text-align:center;margin-bottom:12px}
+.quiz-q{font-size:14px;color:var(--ink2);margin-bottom:12px;line-height:1.5}
+.quiz-big{font-size:68px;line-height:1;color:var(--ink);margin-bottom:6px}
+.quiz-hint{font-size:13px;color:var(--ink3)}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opts.two-col{grid-template-columns:1fr 1fr}
+.opt-btn{padding:13px 8px;border:1px solid var(--border2);border-radius:var(--radius-sm);background:var(--surface);font-size:14px;cursor:pointer;color:var(--ink);line-height:1.4;transition:background .1s;text-align:center}
+.opt-btn:active:not(:disabled){transform:scale(.98)}
+.opt-btn.correct{background:var(--green-light);border-color:var(--green);color:var(--green)}
+.opt-btn.wrong{background:var(--coral-light);border-color:var(--coral);color:var(--coral)}
+.opt-btn:disabled{cursor:default}
+.next-btn{width:100%;padding:13px;border:1.5px solid var(--purple);border-radius:var(--radius-sm);background:var(--purple-light);color:var(--purple-dark);font-size:15px;cursor:pointer;font-weight:500;letter-spacing:.3px}
+.next-btn:active{transform:scale(.98)}
+
+/* ── 說明頁 ── */
+.help-section{margin-bottom:20px}
+.help-section h3{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.help-section h3 i{font-size:18px;color:var(--purple)}
+.help-section p{font-size:13px;color:var(--ink2);line-height:1.8;margin-bottom:6px}
+.help-section .tip{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--ink2);line-height:1.7;border-left:3px solid var(--purple)}
+.stat-row{display:flex;gap:8px;margin-bottom:20px}
+.stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.stat-num{font-size:26px;font-weight:600;color:var(--purple)}
+.stat-desc{font-size:11px;color:var(--ink3);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="app-header">
+    <div class="app-title">國字部件學習</div>
+    <div class="app-subtitle">翰林版 第1～6冊生字</div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('browse')"><i class="ti ti-cards"></i>字卡</button>
+    <button class="tab" onclick="switchTab('components')"><i class="ti ti-puzzle"></i>部件</button>
+    <button class="tab" onclick="switchTab('quiz')"><i class="ti ti-school"></i>測驗</button>
+    <button class="tab" onclick="switchTab('help')"><i class="ti ti-info-circle"></i>說明</button>
+  </div>
+
+  <!-- 字卡瀏覽 -->
+  <div id="panel-browse" class="panel active content-area">
+    <div class="search-wrap">
+      <i class="ti ti-search"></i>
+      <input class="search-input" type="text" id="search-input" placeholder="搜尋國字、部件、注音…" oninput="filterChars()">
+    </div>
+    <div class="book-row" id="book-row"></div>
+    <div class="filter-row" id="filter-row"></div>
+    <div class="char-grid" id="char-grid"></div>
+  </div>
+
+  <!-- 部件家族 -->
+  <div id="panel-components" class="panel content-area">
+    <p style="font-size:13px;color:var(--ink3);margin-bottom:12px">點擊部件，看同部件的所有字</p>
+    <div id="comp-detail-area"></div>
+    <div class="comp-grid" id="comp-grid"></div>
+  </div>
+
+  <!-- 測驗練習 -->
+  <div id="panel-quiz" class="panel content-area">
+    <div class="qtype-row">
+      <button class="qtype-btn on" onclick="setQuizType('part2char',this)">部件→猜字</button>
+      <button class="qtype-btn" onclick="setQuizType('char2part',this)">看字→選義符</button>
+      <button class="qtype-btn" onclick="setQuizType('meaning',this)">看字→選意思</button>
+    </div>
+    <div class="score-row">
+      <div class="score-card"><div class="score-num" id="q-correct">0</div><div class="score-label">答對</div></div>
+      <div class="score-card"><div class="score-num" id="q-total">0</div><div class="score-label">共答</div></div>
+      <div class="score-card"><div class="score-num" id="q-pct">—</div><div class="score-label">正確率</div></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="q-progress" style="width:0%"></div></div>
+    <div id="quiz-content"></div>
+  </div>
+
+  <!-- 說明 -->
+  <div id="panel-help" class="panel content-area">
+    <div id="stat-row" class="stat-row"></div>
+    <div class="help-section">
+      <h3><i class="ti ti-cards"></i>字卡瀏覽</h3>
+      <p>點一下字卡，翻面看部件分析。</p>
+      <div class="tip">
+        • <b>義符</b>（綠色）→ 表示意思的部件，例如「氵(水)」代表跟水有關<br>
+        • <b>聲符</b>（橘色）→ 提示讀音的部件<br>
+        • <b>結構</b>（紫色）→ 字的組合方式<br>
+        • 點「查筆順」可連到教育部筆順網
+      </div>
+    </div>
+    <div class="help-section">
+      <h3><i class="ti ti-puzzle"></i>部件家族</h3>
+      <p>找出同一個部件出現在哪些字裡。記住一個部件，就能認識一整族的字！</p>
+      <div class="tip">
+        例：記住「氵(水)」→ 清、沙、沖、浴、涼、滿、浮、注⋯都跟水有關
+      </div>
+    </div>
+    <div class="help-section">
+      <h3><i class="ti ti-school"></i>測驗練習</h3>
+      <p>三種題型輪著練習：</p>
+      <div class="tip">
+        • <b>部件→猜字</b>：看部件，選出包含該部件的字<br>
+        • <b>看字→選義符</b>：看到一個字，選出它的義符<br>
+        • <b>看字→選意思</b>：選出正確的字義
+      </div>
+    </div>
+    <div class="help-section">
+      <h3><i class="ti ti-device-ipad"></i>加到主畫面（iPad）</h3>
+      <div class="tip">
+        1. Safari 打開這個檔案<br>
+        2. 點上方的「分享」按鈕 <i class="ti ti-share"></i><br>
+        3. 選「加入主畫面」<br>
+        4. 以後就像 APP 一樣直接點開！
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RADICAL_MAP={"艹":"艸","氵":"水","扌":"手","忄":"心","犭":"犬","礻":"示","糸":"糸","⺮":"竹","虫":"蟲","辶":"辵","灬":"火","彳":"行","阝":"邑","亻":"人","刂":"刀","讠":"言","钅":"金"};
+function partLabel(p){const r=RADICAL_MAP[p];return r&&r!==p?p+"("+r+")":p;}
+const STROKE_BASE="https://stroke-order.learningweb.moe.edu.tw/searchW.jsp?c=";
+
+// ── 生字資料 ──
+// 格式: {c:字, zy:注音, book:冊, lesson:課, parts:[], semantic:義符, phonetic:聲符(可選), meaning:意思, struct:結構}
+const CHARS=[
+  // ── 第1冊 ──
+  {c:"白",zy:"ㄅㄞˊ",book:1,lesson:"1-02",parts:["白"],semantic:"白",meaning:"白色",struct:"獨體"},
+  {c:"草",zy:"ㄘㄠˇ",book:1,lesson:"1-01",parts:["艹","早"],semantic:"艹",phonetic:"早",meaning:"草地、植物",struct:"上下"},
+  {c:"彩",zy:"ㄘㄞˇ",book:1,lesson:"1-05",parts:["采","彡"],semantic:"彡",phonetic:"采",meaning:"彩色、光彩",struct:"左右"},
+  {c:"長",zy:"ㄔㄤˊ",book:1,lesson:"1-03",parts:["長"],semantic:"長",meaning:"長度、成長",struct:"獨體"},
+  {c:"吃",zy:"ㄔ",book:1,lesson:"1-01",parts:["口","乞"],semantic:"口",phonetic:"乞",meaning:"吃東西",struct:"左右"},
+  {c:"出",zy:"ㄔㄨ",book:1,lesson:"1-01",parts:["出"],semantic:"出",meaning:"出去、出來",struct:"獨體"},
+  {c:"池",zy:"ㄔˊ",book:1,lesson:"1-05",parts:["氵","也"],semantic:"氵",phonetic:"也",meaning:"水池",struct:"左右"},
+  {c:"多",zy:"ㄉㄨㄛ",book:1,lesson:"1-03",parts:["夕","夕"],semantic:"夕",meaning:"許多、多少",struct:"上下"},
+  {c:"大",zy:"ㄉㄚˋ",book:1,lesson:"1-03",parts:["大"],semantic:"大",meaning:"大小的大",struct:"獨體"},
+  {c:"的",zy:"ㄉㄜ˙",book:1,lesson:"1-05",parts:["白","勺"],semantic:"白",phonetic:"勺",meaning:"助詞",struct:"左右"},
+  {c:"到",zy:"ㄉㄠˋ",book:1,lesson:"1-07",parts:["至","刂"],semantic:"刂",phonetic:"至",meaning:"到達",struct:"左右"},
+  {c:"高",zy:"ㄍㄠ",book:1,lesson:"1-01",parts:["高"],semantic:"高",meaning:"高低的高",struct:"獨體"},
+  {c:"光",zy:"ㄍㄨㄤ",book:1,lesson:"1-03",parts:["光"],semantic:"光",meaning:"光亮、陽光",struct:"獨體"},
+  {c:"過",zy:"ㄍㄨㄛˋ",book:1,lesson:"1-02",parts:["咼","辶"],semantic:"辶",phonetic:"咼",meaning:"經過、過去",struct:"半包圍"},
+  {c:"谷",zy:"ㄍㄨˇ",book:1,lesson:"1-07",parts:["谷"],semantic:"谷",meaning:"山谷",struct:"獨體"},
+  {c:"花",zy:"ㄏㄨㄚ",book:1,lesson:"1-02",parts:["艹","化"],semantic:"艹",phonetic:"化",meaning:"花朵",struct:"上下"},
+  {c:"和",zy:"ㄏㄜˊ",book:1,lesson:"1-02",parts:["禾","口"],semantic:"口",phonetic:"禾",meaning:"和平、和諧",struct:"左右"},
+  {c:"好",zy:"ㄏㄠˇ",book:1,lesson:"1-03",parts:["女","子"],semantic:"女",meaning:"好壞的好",struct:"左右"},
+  {c:"回",zy:"ㄏㄨㄟˊ",book:1,lesson:"1-07",parts:["囗","口"],semantic:"囗",meaning:"回去、回來",struct:"全包圍"},
+  {c:"哈",zy:"ㄏㄚ",book:1,lesson:"1-07",parts:["口","合"],semantic:"口",phonetic:"合",meaning:"哈哈笑",struct:"左右"},
+  {c:"海",zy:"ㄏㄞˇ",book:1,lesson:"1-04",parts:["氵","每"],semantic:"氵",phonetic:"每",meaning:"海洋",struct:"左右"},
+  {c:"滑",zy:"ㄏㄨㄚˊ",book:1,lesson:"1-05",parts:["氵","骨"],semantic:"氵",phonetic:"骨",meaning:"滑溜",struct:"左右"},
+  {c:"喝",zy:"ㄏㄜ",book:1,lesson:"1-03",parts:["口","曷"],semantic:"口",phonetic:"曷",meaning:"喝水",struct:"左右"},
+  {c:"見",zy:"ㄐㄧㄢˋ",book:1,lesson:"1-02",parts:["見"],semantic:"見",meaning:"看見",struct:"獨體"},
+  {c:"叫",zy:"ㄐㄧㄠˋ",book:1,lesson:"1-07",parts:["口","丩"],semantic:"口",phonetic:"丩",meaning:"叫喊",struct:"左右"},
+  {c:"家",zy:"ㄐㄧㄚ",book:1,lesson:"1-02",parts:["宀","豕"],semantic:"宀",meaning:"家庭",struct:"上下"},
+  {c:"看",zy:"ㄎㄢˋ",book:1,lesson:"1-02",parts:["手","目"],semantic:"目",meaning:"看見",struct:"上下"},
+  {c:"空",zy:"ㄎㄨㄥ",book:1,lesson:"1-06",parts:["穴","工"],semantic:"穴",phonetic:"工",meaning:"空氣、空間",struct:"上下"},
+  {c:"開",zy:"ㄎㄞ",book:1,lesson:"1-01",parts:["門","開"],semantic:"門",meaning:"開關的開",struct:"半包圍"},
+  {c:"路",zy:"ㄌㄨˋ",book:1,lesson:"1-02",parts:["足","各"],semantic:"足",phonetic:"各",meaning:"道路",struct:"左右"},
+  {c:"了",zy:"ㄌㄜ˙",book:1,lesson:"1-03",parts:["了"],semantic:"了",meaning:"助詞、完了",struct:"獨體"},
+  {c:"來",zy:"ㄌㄞˊ",book:1,lesson:"1-04",parts:["來"],semantic:"來",meaning:"來去的來",struct:"獨體"},
+  {c:"裡",zy:"ㄌㄧˇ",book:1,lesson:"1-04",parts:["衣","里"],semantic:"衣",phonetic:"里",meaning:"裡面",struct:"上下"},
+  {c:"亮",zy:"ㄌㄧㄤˋ",book:1,lesson:"1-04",parts:["亮"],semantic:"亮",meaning:"明亮",struct:"上下"},
+  {c:"門",zy:"ㄇㄣˊ",book:1,lesson:"1-01",parts:["門"],semantic:"門",meaning:"門口",struct:"獨體"},
+  {c:"沒",zy:"ㄇㄟˊ",book:1,lesson:"1-05",parts:["氵","殳"],semantic:"氵",phonetic:"殳",meaning:"沒有",struct:"左右"},
+  {c:"棉",zy:"ㄇㄧㄢˊ",book:1,lesson:"1-05",parts:["木","帛"],semantic:"木",phonetic:"帛",meaning:"棉花",struct:"左右"},
+  {c:"嗎",zy:"ㄇㄚ˙",book:1,lesson:"1-07",parts:["口","馬"],semantic:"口",phonetic:"馬",meaning:"疑問助詞",struct:"左右"},
+  {c:"你",zy:"ㄋㄧˇ",book:1,lesson:"1-04",parts:["亻","爾"],semantic:"亻",meaning:"你我的你",struct:"左右"},
+  {c:"哪",zy:"ㄋㄚˇ",book:1,lesson:"1-04",parts:["口","那"],semantic:"口",phonetic:"那",meaning:"哪裡",struct:"左右"},
+  {c:"爬",zy:"ㄆㄚˊ",book:1,lesson:"1-05",parts:["爪","巴"],semantic:"爪",phonetic:"巴",meaning:"爬行",struct:"左右"},
+  {c:"泡",zy:"ㄆㄠˋ",book:1,lesson:"1-05",parts:["氵","包"],semantic:"氵",phonetic:"包",meaning:"泡泡",struct:"左右"},
+  {c:"陪",zy:"ㄆㄟˊ",book:1,lesson:"1-06",parts:["阝","咅"],semantic:"阝",phonetic:"咅",meaning:"陪伴",struct:"左右"},
+  {c:"去",zy:"ㄑㄩˋ",book:1,lesson:"1-01",parts:["去"],semantic:"去",meaning:"去來的去",struct:"獨體"},
+  {c:"起",zy:"ㄑㄧˇ",book:1,lesson:"1-02",parts:["走","己"],semantic:"走",phonetic:"己",meaning:"起來、起床",struct:"半包圍"},
+  {c:"請",zy:"ㄑㄧㄥˇ",book:1,lesson:"1-04",parts:["言","青"],semantic:"言",phonetic:"青",meaning:"請求",struct:"左右"},
+  {c:"秋",zy:"ㄑㄧㄡ",book:1,lesson:"1-06",parts:["禾","火"],semantic:"禾",phonetic:"火",meaning:"秋天",struct:"左右"},
+  {c:"千",zy:"ㄑㄧㄢ",book:1,lesson:"1-06",parts:["千"],semantic:"千",meaning:"一千",struct:"獨體"},
+  {c:"人",zy:"ㄖㄣˊ",book:1,lesson:"1-07",parts:["人"],semantic:"人",meaning:"人類",struct:"獨體"},
+  {c:"少",zy:"ㄕㄠˇ",book:1,lesson:"1-01",parts:["小","丿"],semantic:"小",meaning:"少多的少",struct:"獨體"},
+  {c:"水",zy:"ㄕㄨㄟˇ",book:1,lesson:"1-03",parts:["水"],semantic:"水",meaning:"水分",struct:"獨體"},
+  {c:"上",zy:"ㄕㄤˋ",book:1,lesson:"1-05",parts:["上"],semantic:"上",meaning:"上下的上",struct:"獨體"},
+  {c:"說",zy:"ㄕㄨㄛ",book:1,lesson:"1-06",parts:["言","兌"],semantic:"言",phonetic:"兌",meaning:"說話",struct:"左右"},
+  {c:"是",zy:"ㄕˋ",book:1,lesson:"1-06",parts:["日","正"],semantic:"日",meaning:"是非的是",struct:"上下"},
+  {c:"誰",zy:"ㄕㄟˊ",book:1,lesson:"1-06",parts:["言","隹"],semantic:"言",phonetic:"隹",meaning:"是誰",struct:"左右"},
+  {c:"山",zy:"ㄕㄢ",book:1,lesson:"1-07",parts:["山"],semantic:"山",meaning:"山丘",struct:"獨體"},
+  {c:"梯",zy:"ㄊㄧ",book:1,lesson:"1-05",parts:["木","弟"],semantic:"木",phonetic:"弟",meaning:"梯子",struct:"左右"},
+  {c:"糖",zy:"ㄊㄤˊ",book:1,lesson:"1-05",parts:["米","唐"],semantic:"米",phonetic:"唐",meaning:"糖果",struct:"左右"},
+  {c:"天",zy:"ㄊㄧㄢ",book:1,lesson:"1-01",parts:["天"],semantic:"天",meaning:"天空",struct:"獨體"},
+  {c:"田",zy:"ㄊㄧㄢˊ",book:1,lesson:"1-02",parts:["田"],semantic:"田",meaning:"田地",struct:"獨體"},
+  {c:"太",zy:"ㄊㄞˋ",book:1,lesson:"1-04",parts:["大","、"],semantic:"大",meaning:"太多、太陽",struct:"獨體"},
+  {c:"他",zy:"ㄊㄚ",book:1,lesson:"1-06",parts:["亻","也"],semantic:"亻",phonetic:"也",meaning:"他人",struct:"左右"},
+  {c:"兔",zy:"ㄊㄨˋ",book:1,lesson:"1-02",parts:["兔"],semantic:"兔",meaning:"兔子",struct:"獨體"},
+  {c:"玩",zy:"ㄨㄢˊ",book:1,lesson:"1-03",parts:["王","元"],semantic:"王",phonetic:"元",meaning:"玩耍",struct:"左右"},
+  {c:"問",zy:"ㄨㄣˋ",book:1,lesson:"1-04",parts:["門","口"],semantic:"口",phonetic:"門",meaning:"問答",struct:"半包圍"},
+  {c:"我",zy:"ㄨㄛˇ",book:1,lesson:"1-07",parts:["我"],semantic:"我",meaning:"我自己",struct:"獨體"},
+  {c:"小",zy:"ㄒㄧㄠˇ",book:1,lesson:"1-01",parts:["小"],semantic:"小",meaning:"小大的小",struct:"獨體"},
+  {c:"星",zy:"ㄒㄧㄥ",book:1,lesson:"1-04",parts:["日","生"],semantic:"日",phonetic:"生",meaning:"星星",struct:"上下"},
+  {c:"想",zy:"ㄒㄧㄤˇ",book:1,lesson:"1-05",parts:["相","心"],semantic:"心",phonetic:"相",meaning:"思想",struct:"上下"},
+  {c:"下",zy:"ㄒㄧㄚˋ",book:1,lesson:"1-05",parts:["下"],semantic:"下",meaning:"上下的下",struct:"獨體"},
+  {c:"向",zy:"ㄒㄧㄤˋ",book:1,lesson:"1-06",parts:["宀","口"],semantic:"宀",meaning:"方向",struct:"上下"},
+  {c:"心",zy:"ㄒㄧㄣ",book:1,lesson:"1-01",parts:["心"],semantic:"心",meaning:"心臟、心情",struct:"獨體"},
+  {c:"笑",zy:"ㄒㄧㄠˋ",book:1,lesson:"1-07",parts:["⺮","夭"],semantic:"⺮",meaning:"笑聲",struct:"上下"},
+  {c:"羊",zy:"ㄧㄤˊ",book:1,lesson:"1-01",parts:["羊"],semantic:"羊",meaning:"羊咩咩",struct:"獨體"},
+  {c:"要",zy:"ㄧㄠˋ",book:1,lesson:"1-03",parts:["覀","女"],semantic:"女",meaning:"需要",struct:"上下"},
+  {c:"有",zy:"ㄧㄡˇ",book:1,lesson:"1-04",parts:["月","有"],semantic:"月",meaning:"有無的有",struct:"上下"},
+  {c:"陽",zy:"ㄧㄤˊ",book:1,lesson:"1-03",parts:["阝","昜"],semantic:"阝",phonetic:"昜",meaning:"太陽",struct:"左右"},
+  {c:"也",zy:"ㄧㄝˇ",book:1,lesson:"1-07",parts:["也"],semantic:"也",meaning:"也是",struct:"獨體"},
+  {c:"月",zy:"ㄩㄝˋ",book:1,lesson:"1-04",parts:["月"],semantic:"月",meaning:"月亮",struct:"獨體"},
+  {c:"音",zy:"ㄧㄣ",book:1,lesson:"1-07",parts:["言","日"],semantic:"言",meaning:"聲音",struct:"上下"},
+  {c:"走",zy:"ㄗㄡˇ",book:1,lesson:"1-02",parts:["走"],semantic:"走",meaning:"走路",struct:"獨體"},
+  {c:"在",zy:"ㄗㄞˋ",book:1,lesson:"1-03",parts:["土","才"],semantic:"土",phonetic:"才",meaning:"在哪裡",struct:"左右"},
+  {c:"子",zy:"ㄗˇ",book:1,lesson:"1-06",parts:["子"],semantic:"子",meaning:"孩子",struct:"獨體"},
+  {c:"早",zy:"ㄗㄠˇ",book:1,lesson:"1-06",parts:["日","十"],semantic:"日",meaning:"早晨",struct:"上下"},
+  {c:"種",zy:"ㄓㄨㄥˇ",book:1,lesson:"1-03",parts:["禾","重"],semantic:"禾",phonetic:"重",meaning:"種類、播種",struct:"左右"},
+  {c:"找",zy:"ㄓㄠˇ",book:1,lesson:"1-06",parts:["扌","戈"],semantic:"扌",phonetic:"戈",meaning:"尋找",struct:"左右"},
+
+  // ── 第2冊 ──
+  {c:"冰",zy:"ㄅㄧㄥ",book:2,lesson:"2-01",parts:["冫","水"],semantic:"冫",phonetic:"水",meaning:"冰水、冰凍",struct:"左右"},
+  {c:"不",zy:"ㄅㄨˋ",book:2,lesson:"2-01",parts:["不"],semantic:"不",meaning:"不是、否定",struct:"獨體"},
+  {c:"吧",zy:"ㄅㄚ˙",book:2,lesson:"2-02",parts:["口","巴"],semantic:"口",phonetic:"巴",meaning:"語氣助詞",struct:"左右"},
+  {c:"抱",zy:"ㄅㄠˋ",book:2,lesson:"2-02",parts:["扌","包"],semantic:"扌",phonetic:"包",meaning:"抱抱",struct:"左右"},
+  {c:"爸",zy:"ㄅㄚˋ",book:2,lesson:"2-04",parts:["父","巴"],semantic:"父",phonetic:"巴",meaning:"爸爸",struct:"上下"},
+  {c:"幫",zy:"ㄅㄤ",book:2,lesson:"2-06",parts:["邦","巾"],semantic:"巾",phonetic:"邦",meaning:"幫助",struct:"上下"},
+  {c:"筆",zy:"ㄅㄧˇ",book:2,lesson:"2-07",parts:["⺮","聿"],semantic:"⺮",phonetic:"聿",meaning:"筆桿、鉛筆",struct:"上下"},
+  {c:"把",zy:"ㄅㄚˇ",book:2,lesson:"2-07",parts:["扌","巴"],semantic:"扌",phonetic:"巴",meaning:"把握、一把",struct:"左右"},
+  {c:"背",zy:"ㄅㄟˋ",book:2,lesson:"2-07",parts:["北","肉"],semantic:"肉",meaning:"背後、背書",struct:"上下"},
+  {c:"包",zy:"ㄅㄠ",book:2,lesson:"2-07",parts:["勹","己"],semantic:"勹",meaning:"包裹",struct:"半包圍"},
+  {c:"步",zy:"ㄅㄨˋ",book:2,lesson:"2-11",parts:["止","少"],semantic:"止",meaning:"步伐",struct:"上下"},
+  {c:"班",zy:"ㄅㄢ",book:2,lesson:"2-12",parts:["班"],semantic:"班",meaning:"班級",struct:"左中右"},
+  {c:"朋",zy:"ㄆㄥˊ",book:2,lesson:"2-01",parts:["月","月"],semantic:"月",meaning:"朋友",struct:"左右"},
+  {c:"跑",zy:"ㄆㄠˇ",book:2,lesson:"2-03",parts:["足","包"],semantic:"足",phonetic:"包",meaning:"跑步",struct:"左右"},
+  {c:"漂",zy:"ㄆㄧㄠˋ",book:2,lesson:"2-03",parts:["氵","票"],semantic:"氵",phonetic:"票",meaning:"漂亮",struct:"左右"},
+  {c:"片",zy:"ㄆㄧㄢˋ",book:2,lesson:"2-04",parts:["片"],semantic:"片",meaning:"片段",struct:"獨體"},
+  {c:"怕",zy:"ㄆㄚˋ",book:2,lesson:"2-10",parts:["忄","白"],semantic:"忄",phonetic:"白",meaning:"害怕",struct:"左右"},
+  {c:"皮",zy:"ㄆㄧˊ",book:2,lesson:"2-11",parts:["皮"],semantic:"皮",meaning:"皮膚、皮革",struct:"獨體"},
+  {c:"拍",zy:"ㄆㄞ",book:2,lesson:"2-12",parts:["扌","白"],semantic:"扌",phonetic:"白",meaning:"拍打",struct:"左右"},
+  {c:"忙",zy:"ㄇㄤˊ",book:2,lesson:"2-01",parts:["忄","亡"],semantic:"忄",phonetic:"亡",meaning:"忙碌",struct:"左右"},
+  {c:"們",zy:"ㄇㄣ˙",book:2,lesson:"2-02",parts:["亻","門"],semantic:"亻",phonetic:"門",meaning:"我們",struct:"左右"},
+  {c:"麼",zy:"ㄇㄜ˙",book:2,lesson:"2-04",parts:["麼"],semantic:"麼",meaning:"什麼、這麼",struct:"上下"},
+  {c:"媽",zy:"ㄇㄚ",book:2,lesson:"2-04",parts:["女","馬"],semantic:"女",phonetic:"馬",meaning:"媽媽",struct:"左右"},
+  {c:"麻",zy:"ㄇㄚˊ",book:2,lesson:"2-05",parts:["麻"],semantic:"麻",meaning:"麻木、芝麻",struct:"半包圍"},
+  {c:"毛",zy:"ㄇㄠˊ",book:2,lesson:"2-06",parts:["毛"],semantic:"毛",meaning:"毛髮",struct:"獨體"},
+  {c:"面",zy:"ㄇㄧㄢˋ",book:2,lesson:"2-06",parts:["面"],semantic:"面",meaning:"面孔、麵條",struct:"獨體"},
+  {c:"每",zy:"ㄇㄟˇ",book:2,lesson:"2-07",parts:["母","乚"],semantic:"母",meaning:"每天、每個",struct:"獨體"},
+  {c:"冒",zy:"ㄇㄠˋ",book:2,lesson:"2-08",parts:["冃","目"],semantic:"冃",phonetic:"目",meaning:"冒險",struct:"上下"},
+  {c:"風",zy:"ㄈㄥ",book:2,lesson:"2-01",parts:["風"],semantic:"風",meaning:"風吹",struct:"半包圍"},
+  {c:"冬",zy:"ㄉㄨㄥ",book:2,lesson:"2-01",parts:["夂","冫"],semantic:"冫",meaning:"冬天",struct:"上下"},
+  {c:"當",zy:"ㄉㄤ",book:2,lesson:"2-01",parts:["尚","田"],semantic:"田",phonetic:"尚",meaning:"當然、擔當",struct:"上下"},
+  {c:"得",zy:"ㄉㄜ˙",book:2,lesson:"2-02",parts:["彳","得"],semantic:"彳",meaning:"得到",struct:"左右"},
+  {c:"地",zy:"ㄉㄧˋ",book:2,lesson:"2-03",parts:["土","也"],semantic:"土",phonetic:"也",meaning:"大地",struct:"左右"},
+  {c:"朵",zy:"ㄉㄨㄛˇ",book:2,lesson:"2-03",parts:["木","朵"],semantic:"木",meaning:"一朵花",struct:"上下"},
+  {c:"等",zy:"ㄉㄥˇ",book:2,lesson:"2-03",parts:["⺮","寺"],semantic:"⺮",phonetic:"寺",meaning:"等候",struct:"上下"},
+  {c:"但",zy:"ㄉㄢˋ",book:2,lesson:"2-05",parts:["亻","旦"],semantic:"亻",phonetic:"旦",meaning:"但是",struct:"左右"},
+  {c:"都",zy:"ㄉㄡ",book:2,lesson:"2-07",parts:["者","邑"],semantic:"邑",phonetic:"者",meaning:"都是",struct:"左右"},
+  {c:"道",zy:"ㄉㄠˋ",book:2,lesson:"2-08",parts:["首","辶"],semantic:"辶",phonetic:"首",meaning:"道路、說道",struct:"半包圍"},
+  {c:"東",zy:"ㄉㄨㄥ",book:2,lesson:"2-08",parts:["東"],semantic:"東",meaning:"東方",struct:"獨體"},
+  {c:"對",zy:"ㄉㄨㄟˋ",book:2,lesson:"2-08",parts:["對"],semantic:"對",meaning:"對錯的對",struct:"左右"},
+  {c:"打",zy:"ㄉㄚˇ",book:2,lesson:"2-10",parts:["扌","丁"],semantic:"扌",phonetic:"丁",meaning:"打球",struct:"左右"},
+  {c:"抖",zy:"ㄉㄡˇ",book:2,lesson:"2-10",parts:["扌","斗"],semantic:"扌",phonetic:"斗",meaning:"顫抖",struct:"左右"},
+  {c:"定",zy:"ㄉㄧㄥˋ",book:2,lesson:"2-12",parts:["宀","正"],semantic:"宀",phonetic:"正",meaning:"決定",struct:"上下"},
+  {c:"段",zy:"ㄉㄨㄢˋ",book:2,lesson:"2-12",parts:["段"],semantic:"段",meaning:"段落",struct:"左右"},
+  {c:"動",zy:"ㄉㄨㄥˋ",book:2,lesson:"2-12",parts:["重","力"],semantic:"力",phonetic:"重",meaning:"動作",struct:"左右"},
+  {c:"跳",zy:"ㄊㄧㄠˋ",book:2,lesson:"2-05",parts:["足","兆"],semantic:"足",phonetic:"兆",meaning:"跳躍",struct:"左右"},
+  {c:"停",zy:"ㄊㄧㄥˊ",book:2,lesson:"2-05",parts:["亻","亭"],semantic:"亻",phonetic:"亭",meaning:"停止",struct:"左右"},
+  {c:"推",zy:"ㄊㄨㄟ",book:2,lesson:"2-06",parts:["扌","隹"],semantic:"扌",phonetic:"隹",meaning:"推開",struct:"左右"},
+  {c:"她",zy:"ㄊㄚ",book:2,lesson:"2-07",parts:["女","也"],semantic:"女",phonetic:"也",meaning:"她",struct:"左右"},
+  {c:"土",zy:"ㄊㄨˇ",book:2,lesson:"2-10",parts:["土"],semantic:"土",meaning:"土地",struct:"獨體"},
+  {c:"同",zy:"ㄊㄨㄥˊ",book:2,lesson:"2-12",parts:["囗","口"],semantic:"囗",meaning:"相同",struct:"上下"},
+  {c:"牛",zy:"ㄋㄧㄡˊ",book:2,lesson:"2-02",parts:["牛"],semantic:"牛",meaning:"牛隻",struct:"獨體"},
+  {c:"呢",zy:"ㄋㄜ˙",book:2,lesson:"2-04",parts:["口","尼"],semantic:"口",phonetic:"尼",meaning:"語氣詞",struct:"左右"},
+  {c:"拿",zy:"ㄋㄚˊ",book:2,lesson:"2-07",parts:["合","手"],semantic:"手",phonetic:"合",meaning:"拿取",struct:"上下"},
+  {c:"能",zy:"ㄋㄥˊ",book:2,lesson:"2-08",parts:["能"],semantic:"能",meaning:"能夠",struct:"左右"},
+  {c:"暖",zy:"ㄋㄨㄢˇ",book:2,lesson:"2-02",parts:["日","爰"],semantic:"日",phonetic:"爰",meaning:"溫暖",struct:"左右"},
+  {c:"綠",zy:"ㄌㄩˋ",book:2,lesson:"2-02",parts:["糸","彔"],semantic:"糸",phonetic:"彔",meaning:"綠色",struct:"左右"},
+  {c:"拉",zy:"ㄌㄚ",book:2,lesson:"2-02",parts:["扌","立"],semantic:"扌",phonetic:"立",meaning:"拉扯",struct:"左右"},
+  {c:"兩",zy:"ㄌㄧㄤˇ",book:2,lesson:"2-09",parts:["一","兩"],semantic:"一",meaning:"兩個",struct:"上下"},
+  {c:"雷",zy:"ㄌㄟˊ",book:2,lesson:"2-10",parts:["雨","田"],semantic:"雨",meaning:"打雷",struct:"上下"},
+  {c:"狼",zy:"ㄌㄤˊ",book:2,lesson:"2-12",parts:["犭","良"],semantic:"犭",phonetic:"良",meaning:"狼",struct:"左右"},
+  {c:"雀",zy:"ㄑㄩㄝˋ",book:2,lesson:"2-05",parts:["小","隹"],semantic:"隹",meaning:"雀鳥",struct:"上下"},
+  {c:"青",zy:"ㄑㄧㄥ",book:2,lesson:"2-06",parts:["青"],semantic:"青",meaning:"青色",struct:"上下"},
+  {c:"前",zy:"ㄑㄧㄢˊ",book:2,lesson:"2-07",parts:["前"],semantic:"前",meaning:"前後的前",struct:"上下"},
+  {c:"氣",zy:"ㄑㄧˋ",book:2,lesson:"2-08",parts:["气","米"],semantic:"气",meaning:"氣體、天氣",struct:"半包圍"},
+  {c:"鉛",zy:"ㄑㄧㄢ",book:2,lesson:"2-11",parts:["金","㕣"],semantic:"金",phonetic:"㕣",meaning:"鉛筆",struct:"左右"},
+  {c:"期",zy:"ㄑㄧˊ",book:2,lesson:"2-12",parts:["其","月"],semantic:"月",phonetic:"其",meaning:"期間、日期",struct:"左右"},
+  {c:"全",zy:"ㄑㄩㄢˊ",book:2,lesson:"2-12",parts:["人","王"],semantic:"王",meaning:"全部",struct:"上下"},
+  {c:"洗",zy:"ㄒㄧˇ",book:2,lesson:"2-01",parts:["氵","先"],semantic:"氵",phonetic:"先",meaning:"洗澡",struct:"左右"},
+  {c:"香",zy:"ㄒㄧㄤ",book:2,lesson:"2-03",parts:["禾","日"],semantic:"禾",meaning:"香味",struct:"上下"},
+  {c:"寫",zy:"ㄒㄧㄝˇ",book:2,lesson:"2-04",parts:["宀","與"],semantic:"宀",meaning:"寫字",struct:"上下"},
+  {c:"先",zy:"ㄒㄧㄢ",book:2,lesson:"2-05",parts:["先"],semantic:"先",meaning:"先後的先",struct:"上下"},
+  {c:"西",zy:"ㄒㄧ",book:2,lesson:"2-08",parts:["西"],semantic:"西",meaning:"西方",struct:"獨體"},
+  {c:"像",zy:"ㄒㄧㄤˋ",book:2,lesson:"2-08",parts:["亻","象"],semantic:"亻",phonetic:"象",meaning:"像樣",struct:"左右"},
+  {c:"橡",zy:"ㄒㄧㄤˋ",book:2,lesson:"2-11",parts:["木","象"],semantic:"木",phonetic:"象",meaning:"橡皮擦",struct:"左右"},
+  {c:"需",zy:"ㄒㄩ",book:2,lesson:"2-11",parts:["雨","而"],semantic:"雨",phonetic:"而",meaning:"需要",struct:"上下"},
+  {c:"學",zy:"ㄒㄩㄝˊ",book:2,lesson:"2-11",parts:["爻","宀","子"],semantic:"宀",meaning:"學習",struct:"上下"},
+  {c:"直",zy:"ㄓˊ",book:2,lesson:"2-02",parts:["直"],semantic:"直",meaning:"直線",struct:"獨體"},
+  {c:"著",zy:"ㄓㄜ˙",book:2,lesson:"2-02",parts:["艹","者"],semantic:"艹",phonetic:"者",meaning:"助詞",struct:"上下"},
+  {c:"真",zy:"ㄓㄣ",book:2,lesson:"2-03",parts:["真"],semantic:"真",meaning:"真假的真",struct:"上下"},
+  {c:"張",zy:"ㄓㄤ",book:2,lesson:"2-04",parts:["弓","長"],semantic:"弓",phonetic:"長",meaning:"一張",struct:"左右"},
+  {c:"站",zy:"ㄓㄢˋ",book:2,lesson:"2-06",parts:["立","占"],semantic:"立",phonetic:"占",meaning:"站立",struct:"左右"},
+  {c:"知",zy:"ㄓ",book:2,lesson:"2-08",parts:["矢","口"],semantic:"口",phonetic:"矢",meaning:"知道",struct:"左右"},
+  {c:"桌",zy:"ㄓㄨㄛ",book:2,lesson:"2-09",parts:["木","卓"],semantic:"木",phonetic:"卓",meaning:"桌子",struct:"上下"},
+  {c:"中",zy:"ㄓㄨㄥ",book:2,lesson:"2-09",parts:["中"],semantic:"中",meaning:"中間",struct:"獨體"},
+  {c:"住",zy:"ㄓㄨˋ",book:2,lesson:"2-09",parts:["亻","主"],semantic:"亻",phonetic:"主",meaning:"居住",struct:"左右"},
+  {c:"這",zy:"ㄓㄜˋ",book:2,lesson:"2-10",parts:["言","辶"],semantic:"辶",meaning:"這個",struct:"半包圍"},
+  {c:"正",zy:"ㄓㄥˋ",book:2,lesson:"2-11",parts:["正"],semantic:"正",meaning:"正確",struct:"獨體"},
+  {c:"伸",zy:"ㄕㄣ",book:2,lesson:"2-02",parts:["亻","申"],semantic:"亻",phonetic:"申",meaning:"伸展",struct:"左右"},
+  {c:"手",zy:"ㄕㄡˇ",book:2,lesson:"2-02",parts:["手"],semantic:"手",meaning:"手部",struct:"獨體"},
+  {c:"紹",zy:"ㄕㄠˋ",book:2,lesson:"2-03",parts:["糸","召"],semantic:"糸",phonetic:"召",meaning:"介紹",struct:"左右"},
+  {c:"什",zy:"ㄕˊ",book:2,lesson:"2-04",parts:["亻","十"],semantic:"亻",meaning:"什麼",struct:"左右"},
+  {c:"生",zy:"ㄕㄥ",book:2,lesson:"2-04",parts:["生"],semantic:"生",meaning:"生命、學生",struct:"獨體"},
+  {c:"書",zy:"ㄕㄨ",book:2,lesson:"2-07",parts:["書"],semantic:"書",meaning:"書本",struct:"上下"},
+  {c:"數",zy:"ㄕㄨˋ",book:2,lesson:"2-08",parts:["婁","攵"],semantic:"攵",phonetic:"婁",meaning:"數字",struct:"左右"},
+  {c:"室",zy:"ㄕˋ",book:2,lesson:"2-09",parts:["宀","至"],semantic:"宀",phonetic:"至",meaning:"室內",struct:"上下"},
+  {c:"樹",zy:"ㄕㄨˋ",book:2,lesson:"2-10",parts:["木","對"],semantic:"木",phonetic:"對",meaning:"樹木",struct:"左右"},
+  {c:"試",zy:"ㄕˋ",book:2,lesson:"2-11",parts:["言","式"],semantic:"言",phonetic:"式",meaning:"考試",struct:"左右"},
+  {c:"事",zy:"ㄕˋ",book:2,lesson:"2-12",parts:["事"],semantic:"事",meaning:"事情",struct:"獨體"},
+  {c:"時",zy:"ㄕˊ",book:2,lesson:"2-12",parts:["日","寺"],semantic:"日",phonetic:"寺",meaning:"時間",struct:"左右"},
+  {c:"日",zy:"ㄖˋ",book:2,lesson:"2-04",parts:["日"],semantic:"日",meaning:"太陽、日期",struct:"獨體"},
+  {c:"忍",zy:"ㄖㄣˇ",book:2,lesson:"2-09",parts:["刃","心"],semantic:"心",phonetic:"刃",meaning:"忍耐",struct:"上下"},
+  {c:"然",zy:"ㄖㄢˊ",book:2,lesson:"2-09",parts:["肰","灬"],semantic:"灬",meaning:"自然、然後",struct:"上下"},
+  {c:"以",zy:"ㄧˇ",book:2,lesson:"2-05",parts:["以"],semantic:"以",meaning:"以前、可以",struct:"獨體"},
+  {c:"又",zy:"ㄧㄡˋ",book:2,lesson:"2-05",parts:["又"],semantic:"又",meaning:"又是",struct:"獨體"},
+  {c:"游",zy:"ㄧㄡˊ",book:2,lesson:"2-06",parts:["氵","斿"],semantic:"氵",phonetic:"斿",meaning:"游泳",struct:"左右"},
+  {c:"葉",zy:"ㄧㄝˋ",book:2,lesson:"2-06",parts:["艹","世"],semantic:"艹",phonetic:"世",meaning:"葉子",struct:"上下"},
+  {c:"樣",zy:"ㄧㄤˋ",book:2,lesson:"2-03",parts:["木","羊"],semantic:"木",phonetic:"羊",meaning:"樣子",struct:"左右"},
+  {c:"意",zy:"ㄧˋ",book:2,lesson:"2-09",parts:["音","心"],semantic:"心",phonetic:"音",meaning:"意思",struct:"上下"},
+  {c:"芽",zy:"ㄧㄚˊ",book:2,lesson:"2-10",parts:["艹","牙"],semantic:"艹",phonetic:"牙",meaning:"芽苗",struct:"上下"},
+  {c:"咬",zy:"ㄧㄠˇ",book:2,lesson:"2-10",parts:["口","交"],semantic:"口",phonetic:"交",meaning:"咬東西",struct:"左右"},
+  {c:"油",zy:"ㄧㄡˊ",book:2,lesson:"2-11",parts:["氵","由"],semantic:"氵",phonetic:"由",meaning:"油脂",struct:"左右"},
+  {c:"友",zy:"ㄧㄡˇ",book:2,lesson:"2-01",parts:["又","又"],semantic:"又",meaning:"朋友",struct:"獨體"},
+  {c:"澡",zy:"ㄗㄠˇ",book:2,lesson:"2-01",parts:["氵","喿"],semantic:"氵",phonetic:"喿",meaning:"洗澡",struct:"左右"},
+  {c:"自",zy:"ㄗˋ",book:2,lesson:"2-03",parts:["自"],semantic:"自",meaning:"自己",struct:"獨體"},
+  {c:"做",zy:"ㄗㄨㄛˋ",book:2,lesson:"2-03",parts:["亻","故"],semantic:"亻",phonetic:"故",meaning:"做事",struct:"左右"},
+  {c:"字",zy:"ㄗˋ",book:2,lesson:"2-05",parts:["宀","子"],semantic:"宀",meaning:"文字",struct:"上下"},
+  {c:"再",zy:"ㄗㄞˋ",book:2,lesson:"2-05",parts:["再"],semantic:"再",meaning:"再見",struct:"獨體"},
+  {c:"坐",zy:"ㄗㄨㄛˋ",book:2,lesson:"2-06",parts:["人","人","土"],semantic:"土",meaning:"坐下",struct:"上下"},
+  {c:"才",zy:"ㄘㄞˊ",book:2,lesson:"2-05",parts:["才"],semantic:"才",meaning:"才能",struct:"獨體"},
+  {c:"錯",zy:"ㄘㄨㄛˋ",book:2,lesson:"2-11",parts:["金","昔"],semantic:"金",phonetic:"昔",meaning:"錯誤",struct:"左右"},
+  {c:"色",zy:"ㄙㄜˋ",book:2,lesson:"2-01",parts:["色"],semantic:"色",meaning:"顏色",struct:"獨體"},
+  {c:"送",zy:"ㄙㄨㄥˋ",book:2,lesson:"2-04",parts:["關","辶"],semantic:"辶",meaning:"送禮",struct:"半包圍"},
+  {c:"思",zy:"ㄙ",book:2,lesson:"2-09",parts:["田","心"],semantic:"心",phonetic:"田",meaning:"思考",struct:"上下"},
+  {c:"話",zy:"ㄏㄨㄚˋ",book:2,lesson:"2-01",parts:["言","舌"],semantic:"言",phonetic:"舌",meaning:"說話",struct:"左右"},
+  {c:"還",zy:"ㄏㄞˊ",book:2,lesson:"2-01",parts:["睘","辶"],semantic:"辶",phonetic:"睘",meaning:"還是",struct:"半包圍"},
+  {c:"會",zy:"ㄏㄨㄟˋ",book:2,lesson:"2-04",parts:["會"],semantic:"會",meaning:"學會、會議",struct:"上下"},
+  {c:"河",zy:"ㄏㄜˊ",book:2,lesson:"2-06",parts:["氵","可"],semantic:"氵",phonetic:"可",meaning:"河流",struct:"左右"},
+  {c:"很",zy:"ㄏㄣˇ",book:2,lesson:"2-07",parts:["彳","艮"],semantic:"彳",phonetic:"艮",meaning:"很多",struct:"左右"},
+  {c:"忽",zy:"ㄏㄨ",book:2,lesson:"2-09",parts:["勿","心"],semantic:"心",phonetic:"勿",meaning:"忽然",struct:"上下"},
+  {c:"畫",zy:"ㄏㄨㄚˋ",book:2,lesson:"2-04",parts:["一","田","凵"],semantic:"田",meaning:"畫圖",struct:"上下"},
+  {c:"害",zy:"ㄏㄞˋ",book:2,lesson:"2-10",parts:["宀","丰","口"],semantic:"宀",meaning:"害怕、傷害",struct:"上下"},
+  {c:"後",zy:"ㄏㄡˋ",book:2,lesson:"2-11",parts:["彳","幺","夂"],semantic:"彳",meaning:"前後的後",struct:"左右"},
+  {c:"原",zy:"ㄩㄢˊ",book:2,lesson:"2-03",parts:["厂","泉"],semantic:"厂",meaning:"原來、原野",struct:"半包圍"},
+  {c:"魚",zy:"ㄩˊ",book:2,lesson:"2-06",parts:["魚"],semantic:"魚",meaning:"魚類",struct:"獨體"},
+  {c:"越",zy:"ㄩㄝˋ",book:2,lesson:"2-08",parts:["走","戉"],semantic:"走",phonetic:"戉",meaning:"越來越",struct:"半包圍"},
+  {c:"用",zy:"ㄩㄥˋ",book:2,lesson:"2-09",parts:["用"],semantic:"用",meaning:"使用",struct:"獨體"},
+  {c:"勇",zy:"ㄩㄥˇ",book:2,lesson:"2-10",parts:["甬","力"],semantic:"力",phonetic:"甬",meaning:"勇敢",struct:"上下"},
+
+  // ── 第3冊 ──
+  {c:"兔",zy:"ㄊㄨˋ",book:3,lesson:"3-01",parts:["免","丿"],semantic:"免",meaning:"兔子",struct:"上下"},
+  {c:"頭",zy:"ㄊㄡˊ",book:3,lesson:"3-01",parts:["豆","頁"],semantic:"頁",phonetic:"豆",meaning:"頭部",struct:"左右"},
+  {c:"聽",zy:"ㄊㄧㄥ",book:3,lesson:"3-03",parts:["耳","壬","口","斤"],semantic:"耳",meaning:"用耳朵接收聲音",struct:"左右"},
+  {c:"偷",zy:"ㄊㄡ",book:3,lesson:"3-04",parts:["亻","俞"],semantic:"亻",phonetic:"俞",meaning:"暗中取走別人的東西",struct:"左右"},
+  {c:"退",zy:"ㄊㄨㄟˋ",book:3,lesson:"3-05",parts:["彳","日","夂"],semantic:"彳",meaning:"往後走",struct:"半包圍"},
+  {c:"筒",zy:"ㄊㄨㄥˇ",book:3,lesson:"3-07",parts:["⺮","同"],semantic:"⺮",phonetic:"同",meaning:"圓形中空的容器",struct:"上下"},
+  {c:"苔",zy:"ㄊㄞˊ",book:3,lesson:"3-09",parts:["艹","台"],semantic:"艹",phonetic:"台",meaning:"生長在潮濕地方的植物",struct:"上下"},
+  {c:"通",zy:"ㄊㄨㄥ",book:3,lesson:"3-09",parts:["甬","辶"],semantic:"辶",phonetic:"甬",meaning:"連接、不阻塞",struct:"半包圍"},
+  {c:"題",zy:"ㄊㄧˊ",book:3,lesson:"3-10",parts:["是","頁"],semantic:"頁",phonetic:"是",meaning:"問題、題目",struct:"左右"},
+  {c:"突",zy:"ㄊㄨˊ",book:3,lesson:"3-10",parts:["穴","犬"],semantic:"穴",meaning:"忽然、衝出",struct:"上下"},
+  {c:"體",zy:"ㄊㄧˇ",book:3,lesson:"3-12",parts:["骨","豊"],semantic:"骨",phonetic:"豊",meaning:"身體、整體",struct:"左右"},
+  {c:"情",zy:"ㄑㄧㄥˊ",book:3,lesson:"3-01",parts:["忄","青"],semantic:"忄",phonetic:"青",meaning:"感情、心情",struct:"左右"},
+  {c:"輕",zy:"ㄑㄧㄥ",book:3,lesson:"3-01",parts:["車","巠"],semantic:"車",phonetic:"巠",meaning:"重量小",struct:"左右"},
+  {c:"卻",zy:"ㄑㄩㄝˋ",book:3,lesson:"3-02",parts:["去","卩"],semantic:"卩",phonetic:"去",meaning:"轉折、退後",struct:"左右"},
+  {c:"趣",zy:"ㄑㄩˋ",book:3,lesson:"3-03",parts:["走","取"],semantic:"走",phonetic:"取",meaning:"有趣、興趣",struct:"半包圍"},
+  {c:"晴",zy:"ㄑㄧㄥˊ",book:3,lesson:"3-06",parts:["日","青"],semantic:"日",phonetic:"青",meaning:"天氣晴朗無雲",struct:"左右"},
+  {c:"奇",zy:"ㄑㄧˊ",book:3,lesson:"3-07",parts:["大","可"],semantic:"大",phonetic:"可",meaning:"特別、不尋常",struct:"上下"},
+  {c:"清",zy:"ㄑㄧㄥ",book:3,lesson:"3-07",parts:["氵","青"],semantic:"氵",phonetic:"青",meaning:"乾淨、透明",struct:"左右"},
+  {c:"搶",zy:"ㄑㄧㄤˇ",book:3,lesson:"3-08",parts:["扌","倉"],semantic:"扌",phonetic:"倉",meaning:"爭奪、迅速取得",struct:"左右"},
+  {c:"曲",zy:"ㄑㄩ",book:3,lesson:"3-12",parts:["曲"],semantic:"曲",meaning:"彎曲、歌曲",struct:"獨體"},
+  {c:"戲",zy:"ㄒㄧˋ",book:3,lesson:"3-02",parts:["虛","戈"],semantic:"戈",meaning:"遊戲、表演",struct:"左右"},
+  {c:"謝",zy:"ㄒㄧㄝˋ",book:3,lesson:"3-03",parts:["言","射"],semantic:"言",phonetic:"射",meaning:"感謝、凋謝",struct:"左右"},
+  {c:"新",zy:"ㄒㄧㄣ",book:3,lesson:"3-03",parts:["亲","斤"],semantic:"斤",phonetic:"亲",meaning:"剛製造的、與舊相對",struct:"左右"},
+  {c:"夕",zy:"ㄒㄧ",book:3,lesson:"3-05",parts:["夕"],semantic:"夕",meaning:"傍晚",struct:"獨體"},
+  {c:"校",zy:"ㄒㄧㄠˋ",book:3,lesson:"3-07",parts:["木","交"],semantic:"木",phonetic:"交",meaning:"學校",struct:"左右"},
+  {c:"享",zy:"ㄒㄧㄤˇ",book:3,lesson:"3-08",parts:["亠","口","子"],semantic:"亠",meaning:"享受",struct:"上下"},
+  {c:"形",zy:"ㄒㄧㄥˊ",book:3,lesson:"3-08",parts:["開","彡"],semantic:"彡",meaning:"形狀、樣子",struct:"左右"},
+  {c:"蝦",zy:"ㄒㄧㄚ",book:3,lesson:"3-08",parts:["虫","叚"],semantic:"虫",phonetic:"叚",meaning:"蝦子",struct:"左右"},
+  {c:"線",zy:"ㄒㄧㄢˋ",book:3,lesson:"3-08",parts:["糸","泉"],semantic:"糸",phonetic:"泉",meaning:"線條",struct:"左右"},
+  {c:"細",zy:"ㄒㄧˋ",book:3,lesson:"3-09",parts:["糸","田"],semantic:"糸",phonetic:"田",meaning:"細小、仔細",struct:"左右"},
+  {c:"興",zy:"ㄒㄧㄥˋ",book:3,lesson:"3-10",parts:["舁","同"],semantic:"舁",meaning:"興趣、高興",struct:"上下"},
+  {c:"閒",zy:"ㄒㄧㄢˊ",book:3,lesson:"3-11",parts:["門","木"],semantic:"門",meaning:"空閒",struct:"全包圍"},
+  {c:"項",zy:"ㄒㄧㄤˋ",book:3,lesson:"3-12",parts:["工","頁"],semantic:"頁",phonetic:"工",meaning:"項目、頸項",struct:"左右"},
+  {c:"始",zy:"ㄕˇ",book:3,lesson:"3-02",parts:["女","台"],semantic:"女",phonetic:"台",meaning:"開始",struct:"左右"},
+  {c:"守",zy:"ㄕㄡˇ",book:3,lesson:"3-02",parts:["宀","寸"],semantic:"宀",meaning:"守護、遵守",struct:"上下"},
+  {c:"身",zy:"ㄕㄣ",book:3,lesson:"3-02",parts:["身"],semantic:"身",meaning:"身體",struct:"獨體"},
+  {c:"聲",zy:"ㄕㄥ",book:3,lesson:"3-03",parts:["殸","耳"],semantic:"耳",meaning:"聲音",struct:"上下"},
+  {c:"沙",zy:"ㄕㄚ",book:3,lesson:"3-05",parts:["氵","少"],semantic:"氵",phonetic:"少",meaning:"沙子",struct:"左右"},
+  {c:"閃",zy:"ㄕㄢˇ",book:3,lesson:"3-05",parts:["門","人"],semantic:"門",meaning:"閃光",struct:"全包圍"},
+  {c:"食",zy:"ㄕˊ",book:3,lesson:"3-08",parts:["亼","良"],semantic:"亼",meaning:"食物、吃",struct:"上下"},
+  {c:"師",zy:"ㄕ",book:3,lesson:"3-08",parts:["帀","師"],semantic:"帀",meaning:"老師",struct:"左右"},
+  {c:"識",zy:"ㄕˊ",book:3,lesson:"3-10",parts:["言","戠"],semantic:"言",phonetic:"戠",meaning:"認識、知識",struct:"左右"},
+  {c:"扇",zy:"ㄕㄢˋ",book:3,lesson:"3-11",parts:["戶","羽"],semantic:"戶",meaning:"扇子",struct:"半包圍"},
+  {c:"詩",zy:"ㄕ",book:3,lesson:"3-12",parts:["言","寺"],semantic:"言",phonetic:"寺",meaning:"詩歌",struct:"左右"},
+  {c:"首",zy:"ㄕㄡˇ",book:3,lesson:"3-12",parts:["首"],semantic:"首",meaning:"頭、第一",struct:"獨體"},
+  {c:"容",zy:"ㄖㄨㄥˊ",book:3,lesson:"3-03",parts:["宀","谷"],semantic:"宀",phonetic:"谷",meaning:"容納、面容",struct:"上下"},
+  {c:"如",zy:"ㄖㄨˊ",book:3,lesson:"3-04",parts:["女","口"],semantic:"女",phonetic:"口",meaning:"如同、比如",struct:"左右"},
+  {c:"軟",zy:"ㄖㄨㄢˇ",book:3,lesson:"3-08",parts:["車","欠"],semantic:"車",phonetic:"欠",meaning:"柔軟",struct:"左右"},
+  {c:"熱",zy:"ㄖㄜˋ",book:3,lesson:"3-09",parts:["埶","灬"],semantic:"灬",meaning:"溫度高",struct:"上下"},
+  {c:"認",zy:"ㄖㄣˋ",book:3,lesson:"3-10",parts:["言","忍"],semantic:"言",phonetic:"忍",meaning:"認識",struct:"左右"},
+  {c:"由",zy:"ㄧㄡˊ",book:3,lesson:"3-01",parts:["由"],semantic:"由",meaning:"原因、由來",struct:"獨體"},
+  {c:"遊",zy:"ㄧㄡˊ",book:3,lesson:"3-02",parts:["斿","辶"],semantic:"辶",phonetic:"斿",meaning:"遊玩",struct:"半包圍"},
+  {c:"言",zy:"ㄧㄢˊ",book:3,lesson:"3-03",parts:["言"],semantic:"言",meaning:"語言、說話",struct:"獨體"},
+  {c:"易",zy:"ㄧˋ",book:3,lesson:"3-03",parts:["日","勿"],semantic:"日",meaning:"容易",struct:"上下"},
+  {c:"呀",zy:"ㄧㄚ",book:3,lesson:"3-03",parts:["口","牙"],semantic:"口",phonetic:"牙",meaning:"驚訝語氣詞",struct:"左右"},
+  {c:"影",zy:"ㄧㄥˇ",book:3,lesson:"3-04",parts:["景","彡"],semantic:"彡",phonetic:"景",meaning:"影子、電影",struct:"左右"},
+  {c:"丫",zy:"ㄧㄚ",book:3,lesson:"3-05",parts:["丫"],semantic:"丫",meaning:"分叉的形狀",struct:"獨體"},
+  {c:"印",zy:"ㄧㄣˋ",book:3,lesson:"3-05",parts:["爪","卩"],semantic:"卩",meaning:"印章",struct:"左右"},
+  {c:"眼",zy:"ㄧㄢˇ",book:3,lesson:"3-06",parts:["目","艮"],semantic:"目",phonetic:"艮",meaning:"眼睛",struct:"左右"},
+  {c:"搖",zy:"ㄧㄠˊ",book:3,lesson:"3-10",parts:["扌","䍃"],semantic:"扌",meaning:"搖動",struct:"左右"},
+  {c:"異",zy:"ㄧˋ",book:3,lesson:"3-10",parts:["異"],semantic:"異",meaning:"不同、奇異",struct:"上下"},
+  {c:"妖",zy:"ㄧㄠ",book:3,lesson:"3-11",parts:["女","夭"],semantic:"女",phonetic:"夭",meaning:"妖怪",struct:"左右"},
+  {c:"作",zy:"ㄗㄨㄛˋ",book:3,lesson:"3-02",parts:["亻","乍"],semantic:"亻",phonetic:"乍",meaning:"做、工作",struct:"左右"},
+  {c:"則",zy:"ㄗㄜˊ",book:3,lesson:"3-02",parts:["貝","刂"],semantic:"刂",phonetic:"貝",meaning:"規則",struct:"左右"},
+  {c:"怎",zy:"ㄗㄣˇ",book:3,lesson:"3-05",parts:["乍","心"],semantic:"心",phonetic:"乍",meaning:"怎麼",struct:"上下"},
+  {c:"祖",zy:"ㄗㄨˇ",book:3,lesson:"3-07",parts:["礻","且"],semantic:"礻",phonetic:"且",meaning:"祖先",struct:"左右"},
+  {c:"最",zy:"ㄗㄨㄟˋ",book:3,lesson:"3-09",parts:["日","取"],semantic:"日",meaning:"程度最高",struct:"上下"},
+  {c:"仔",zy:"ㄗㄞˇ",book:3,lesson:"3-11",parts:["亻","子"],semantic:"亻",phonetic:"子",meaning:"小、仔細",struct:"左右"},
+  {c:"次",zy:"ㄘˋ",book:3,lesson:"3-02",parts:["冫","欠"],semantic:"冫",phonetic:"欠",meaning:"次序",struct:"左右"},
+  {c:"猜",zy:"ㄘㄞ",book:3,lesson:"3-04",parts:["犭","青"],semantic:"犭",phonetic:"青",meaning:"猜測",struct:"左右"},
+  {c:"材",zy:"ㄘㄞˊ",book:3,lesson:"3-08",parts:["木","才"],semantic:"木",phonetic:"才",meaning:"材料",struct:"左右"},
+  {c:"菜",zy:"ㄘㄞˋ",book:3,lesson:"3-08",parts:["艹","采"],semantic:"艹",phonetic:"采",meaning:"蔬菜",struct:"上下"},
+  {c:"散",zy:"ㄙㄢˋ",book:3,lesson:"3-06",parts:["㪔","攴"],semantic:"攴",meaning:"分散",struct:"左右"},
+  {c:"慢",zy:"ㄇㄢˋ",book:3,lesson:"3-01",parts:["忄","曼"],semantic:"忄",phonetic:"曼",meaning:"速度慢",struct:"左右"},
+  {c:"滿",zy:"ㄇㄢˇ",book:3,lesson:"3-01",parts:["氵","㒼"],semantic:"氵",meaning:"充滿",struct:"左右"},
+  {c:"馬",zy:"ㄇㄚˇ",book:3,lesson:"3-02",parts:["馬"],semantic:"馬",meaning:"馬",struct:"獨體"},
+  {c:"明",zy:"ㄇㄧㄥˊ",book:3,lesson:"3-04",parts:["日","月"],semantic:"日",phonetic:"月",meaning:"明亮",struct:"左右"},
+  {c:"妹",zy:"ㄇㄟˋ",book:3,lesson:"3-05",parts:["女","未"],semantic:"女",phonetic:"未",meaning:"妹妹",struct:"左右"},
+  {c:"美",zy:"ㄇㄟˇ",book:3,lesson:"3-05",parts:["羊","大"],semantic:"羊",meaning:"美麗",struct:"上下"},
+  {c:"米",zy:"ㄇㄧˇ",book:3,lesson:"3-08",parts:["米"],semantic:"米",meaning:"米飯",struct:"獨體"},
+  {c:"名",zy:"ㄇㄧㄥˊ",book:3,lesson:"3-09",parts:["夕","口"],semantic:"夕",meaning:"名字",struct:"上下"},
+  {c:"謎",zy:"ㄇㄧˊ",book:3,lesson:"3-10",parts:["言","迷"],semantic:"言",phonetic:"迷",meaning:"謎語",struct:"左右"},
+  {c:"規",zy:"ㄍㄨㄟ",book:3,lesson:"3-02",parts:["夫","見"],semantic:"見",phonetic:"夫",meaning:"規則",struct:"左右"},
+  {c:"呱",zy:"ㄍㄨㄚ",book:3,lesson:"3-04",parts:["口","瓜"],semantic:"口",phonetic:"瓜",meaning:"蛙叫聲",struct:"左右"},
+  {c:"果",zy:"ㄍㄨㄛˇ",book:3,lesson:"3-04",parts:["田","木"],semantic:"木",meaning:"果實",struct:"上下"},
+  {c:"乖",zy:"ㄍㄨㄞ",book:3,lesson:"3-04",parts:["千","北"],semantic:"千",meaning:"乖巧",struct:"上下"},
+  {c:"瓜",zy:"ㄍㄨㄚ",book:3,lesson:"3-04",parts:["瓜"],semantic:"瓜",meaning:"瓜類",struct:"獨體"},
+  {c:"剛",zy:"ㄍㄤ",book:3,lesson:"3-07",parts:["岡","刂"],semantic:"刂",phonetic:"岡",meaning:"剛才",struct:"左右"},
+  {c:"各",zy:"ㄍㄜˋ",book:3,lesson:"3-08",parts:["夂","口"],semantic:"夂",meaning:"各個",struct:"上下"},
+  {c:"更",zy:"ㄍㄥˋ",book:3,lesson:"3-08",parts:["一","日","攵"],semantic:"日",meaning:"更加",struct:"獨體"},
+  {c:"哥",zy:"ㄍㄜ",book:3,lesson:"3-10",parts:["可","哥"],semantic:"可",meaning:"哥哥",struct:"上下"},
+  {c:"趕",zy:"ㄍㄢˇ",book:3,lesson:"3-10",parts:["走","旱"],semantic:"走",phonetic:"旱",meaning:"追趕",struct:"半包圍"},
+  {c:"怪",zy:"ㄍㄨㄞˋ",book:3,lesson:"3-11",parts:["忄","圣"],semantic:"忄",phonetic:"圣",meaning:"奇怪",struct:"左右"},
+  {c:"歌",zy:"ㄍㄜ",book:3,lesson:"3-12",parts:["哥","欠"],semantic:"欠",phonetic:"哥",meaning:"唱歌",struct:"左右"},
+  {c:"飄",zy:"ㄆㄧㄠ",book:3,lesson:"3-01",parts:["票","風"],semantic:"風",phonetic:"票",meaning:"飄動",struct:"左右"},
+  {c:"旁",zy:"ㄆㄤˊ",book:3,lesson:"3-06",parts:["方","亠","小"],semantic:"方",meaning:"旁邊",struct:"上下"},
+  {c:"平",zy:"ㄆㄧㄥˊ",book:3,lesson:"3-07",parts:["干","八"],semantic:"干",meaning:"平坦",struct:"獨體"},
+  {c:"胖",zy:"ㄆㄤˋ",book:3,lesson:"3-09",parts:["月","半"],semantic:"月",phonetic:"半",meaning:"肥胖",struct:"左右"},
+  {c:"鳥",zy:"ㄋㄧㄠˇ",book:3,lesson:"3-01",parts:["鳥"],semantic:"鳥",meaning:"鳥類",struct:"獨體"},
+  {c:"腦",zy:"ㄋㄠˇ",book:3,lesson:"3-04",parts:["月","惱"],semantic:"月",meaning:"大腦",struct:"左右"},
+  {c:"奶",zy:"ㄋㄞˇ",book:3,lesson:"3-06",parts:["女","乃"],semantic:"女",phonetic:"乃",meaning:"奶奶、牛奶",struct:"左右"},
+  {c:"那",zy:"ㄋㄚˋ",book:3,lesson:"3-06",parts:["冉","邑"],semantic:"邑",phonetic:"冉",meaning:"那個",struct:"左右"},
+  {c:"南",zy:"ㄋㄢˊ",book:3,lesson:"3-07",parts:["十","冂","羊"],semantic:"十",meaning:"南方",struct:"上下"},
+  {c:"念",zy:"ㄋㄧㄢˋ",book:3,lesson:"3-12",parts:["今","心"],semantic:"心",phonetic:"今",meaning:"思念",struct:"上下"},
+  {c:"臉",zy:"ㄌㄧㄢˇ",book:3,lesson:"3-01",parts:["月","僉"],semantic:"月",meaning:"臉部",struct:"左右"},
+  {c:"留",zy:"ㄌㄧㄡˊ",book:3,lesson:"3-05",parts:["卯","田"],semantic:"田",meaning:"留下",struct:"上下"},
+  {c:"麗",zy:"ㄌㄧˋ",book:3,lesson:"3-05",parts:["鹿","麗"],semantic:"鹿",meaning:"美麗",struct:"上下"},
+  {c:"林",zy:"ㄌㄧㄣˊ",book:3,lesson:"3-06",parts:["木","木"],semantic:"木",meaning:"樹林",struct:"左右"},
+  {c:"老",zy:"ㄌㄠˇ",book:3,lesson:"3-08",parts:["老"],semantic:"老",meaning:"年老",struct:"獨體"},
+  {c:"涼",zy:"ㄌㄧㄤˊ",book:3,lesson:"3-09",parts:["氵","京"],semantic:"氵",phonetic:"京",meaning:"涼爽",struct:"左右"},
+  {c:"粒",zy:"ㄌㄧˋ",book:3,lesson:"3-09",parts:["米","立"],semantic:"米",phonetic:"立",meaning:"一粒",struct:"左右"},
+  {c:"立",zy:"ㄌㄧˋ",book:3,lesson:"3-11",parts:["立"],semantic:"立",meaning:"站立",struct:"獨體"},
+  {c:"力",zy:"ㄌㄧˋ",book:3,lesson:"3-11",parts:["力"],semantic:"力",meaning:"力量",struct:"獨體"},
+  {c:"為",zy:"ㄨㄟˋ",book:3,lesson:"3-03",parts:["爪","象"],semantic:"爪",meaning:"為了",struct:"上下"},
+  {c:"挖",zy:"ㄨㄚ",book:3,lesson:"3-05",parts:["扌","屈"],semantic:"扌",meaning:"挖掘",struct:"左右"},
+  {c:"晚",zy:"ㄨㄢˇ",book:3,lesson:"3-06",parts:["日","免"],semantic:"日",phonetic:"免",meaning:"晚上",struct:"左右"},
+  {c:"屋",zy:"ㄨ",book:3,lesson:"3-06",parts:["尸","至"],semantic:"尸",meaning:"房屋",struct:"半包圍"},
+  {c:"味",zy:"ㄨㄟˋ",book:3,lesson:"3-07",parts:["口","未"],semantic:"口",phonetic:"未",meaning:"味道",struct:"左右"},
+  {c:"王",zy:"ㄨㄤˊ",book:3,lesson:"3-10",parts:["王"],semantic:"王",meaning:"國王",struct:"獨體"},
+  {c:"重",zy:"ㄓㄨㄥˋ",book:3,lesson:"3-03",parts:["千","里"],semantic:"里",meaning:"重量",struct:"上下"},
+  {c:"穿",zy:"ㄔㄨㄢ",book:3,lesson:"3-06",parts:["穴","牙"],semantic:"穴",meaning:"穿衣服",struct:"上下"},
+  {c:"成",zy:"ㄔㄥˊ",book:3,lesson:"3-06",parts:["戊","丁"],semantic:"戊",meaning:"完成",struct:"獨體"},
+  {c:"沖",zy:"ㄔㄨㄥ",book:3,lesson:"3-09",parts:["氵","中"],semantic:"氵",phonetic:"中",meaning:"沖洗",struct:"左右"},
+  {c:"闖",zy:"ㄔㄨㄤˇ",book:3,lesson:"3-11",parts:["門","馬"],semantic:"門",meaning:"闖入",struct:"全包圍"},
+  {c:"唱",zy:"ㄔㄤˋ",book:3,lesson:"3-12",parts:["口","昌"],semantic:"口",phonetic:"昌",meaning:"唱歌",struct:"左右"},
+  {c:"近",zy:"ㄐㄧㄣˋ",book:3,lesson:"3-04",parts:["斤","辶"],semantic:"辶",phonetic:"斤",meaning:"接近",struct:"半包圍"},
+  {c:"睛",zy:"ㄐㄧㄥ",book:3,lesson:"3-06",parts:["目","青"],semantic:"目",phonetic:"青",meaning:"眼睛",struct:"左右"},
+  {c:"節",zy:"ㄐㄧㄝˊ",book:3,lesson:"3-07",parts:["⺮","即"],semantic:"⺮",meaning:"節日",struct:"上下"},
+  {c:"接",zy:"ㄐㄧㄝ",book:3,lesson:"3-08",parts:["扌","妾"],semantic:"扌",meaning:"接受",struct:"左右"},
+  {c:"緊",zy:"ㄐㄧㄣˇ",book:3,lesson:"3-09",parts:["臤","糸"],semantic:"糸",meaning:"緊張",struct:"上下"},
+  {c:"減",zy:"ㄐㄧㄢˇ",book:3,lesson:"3-10",parts:["氵","咸"],semantic:"氵",phonetic:"咸",meaning:"減少",struct:"左右"},
+  {c:"竟",zy:"ㄐㄧㄥˋ",book:3,lesson:"3-11",parts:["音","儿"],semantic:"音",meaning:"竟然",struct:"上下"},
+  {c:"腳",zy:"ㄐㄧㄠˇ",book:3,lesson:"3-01",parts:["月","卻"],semantic:"月",meaning:"腳部",struct:"左右"},
+  {c:"指",zy:"ㄓˇ",book:3,lesson:"3-02",parts:["扌","旨"],semantic:"扌",phonetic:"旨",meaning:"手指",struct:"左右"},
+  {c:"只",zy:"ㄓˇ",book:3,lesson:"3-04",parts:["口","八"],semantic:"口",meaning:"只有",struct:"上下"},
+  {c:"抓",zy:"ㄓㄨㄚ",book:3,lesson:"3-04",parts:["扌","爪"],semantic:"扌",phonetic:"爪",meaning:"抓住",struct:"左右"},
+  {c:"證",zy:"ㄓㄥˋ",book:3,lesson:"3-04",parts:["言","登"],semantic:"言",phonetic:"登",meaning:"證明",struct:"左右"},
+  {c:"注",zy:"ㄓㄨˋ",book:3,lesson:"3-05",parts:["氵","主"],semantic:"氵",phonetic:"主",meaning:"注意",struct:"左右"},
+  {c:"照",zy:"ㄓㄠˋ",book:3,lesson:"3-05",parts:["昭","灬"],semantic:"灬",meaning:"照光",struct:"上下"},
+  {c:"竹",zy:"ㄓㄨˊ",book:3,lesson:"3-06",parts:["竹"],semantic:"竹",meaning:"竹子",struct:"獨體"},
+  {c:"蒸",zy:"ㄓㄥ",book:3,lesson:"3-09",parts:["艹","烝"],semantic:"艹",meaning:"蒸氣",struct:"上下"},
+  {c:"主",zy:"ㄓㄨˇ",book:3,lesson:"3-11",parts:["、","王"],semantic:"王",meaning:"主人",struct:"獨體"},
+  {c:"掌",zy:"ㄓㄤˇ",book:3,lesson:"3-12",parts:["尚","手"],semantic:"手",meaning:"手掌",struct:"上下"},
+  {c:"隻",zy:"ㄓ",book:3,lesson:"3-12",parts:["隹","又"],semantic:"隹",meaning:"量詞",struct:"上下"},
+  {c:"箏",zy:"ㄓㄥ",book:3,lesson:"3-01",parts:["⺮","爭"],semantic:"⺮",phonetic:"爭",meaning:"風箏",struct:"上下"},
+  {c:"轉",zy:"ㄓㄨㄢˇ",book:3,lesson:"3-01",parts:["車","專"],semantic:"車",phonetic:"專",meaning:"轉動",struct:"左右"},
+  {c:"語",zy:"ㄩˇ",book:3,lesson:"3-03",parts:["言","吾"],semantic:"言",phonetic:"吾",meaning:"語言",struct:"左右"},
+  {c:"雲",zy:"ㄩㄣˊ",book:3,lesson:"3-06",parts:["雨","云"],semantic:"雨",phonetic:"云",meaning:"雲朵",struct:"上下"},
+  {c:"育",zy:"ㄩˋ",book:3,lesson:"3-07",parts:["亠","月"],semantic:"月",meaning:"養育",struct:"上下"},
+  {c:"圓",zy:"ㄩㄢˊ",book:3,lesson:"3-08",parts:["囗","員"],semantic:"囗",phonetic:"員",meaning:"圓形",struct:"全包圍"},
+  {c:"浴",zy:"ㄩˋ",book:3,lesson:"3-09",parts:["氵","谷"],semantic:"氵",phonetic:"谷",meaning:"洗澡",struct:"左右"},
+  {c:"遠",zy:"ㄩㄢˇ",book:3,lesson:"3-01",parts:["袁","辶"],semantic:"辶",phonetic:"袁",meaning:"遙遠",struct:"半包圍"},
+  {c:"飛",zy:"ㄈㄟ",book:3,lesson:"3-01",parts:["飛"],semantic:"飛",meaning:"飛翔",struct:"獨體"},
+  {c:"發",zy:"ㄈㄚ",book:3,lesson:"3-05",parts:["癶","弓","又"],semantic:"癶",meaning:"發出",struct:"上下"},
+  {c:"放",zy:"ㄈㄤˋ",book:3,lesson:"3-06",parts:["方","攵"],semantic:"攵",phonetic:"方",meaning:"放置",struct:"左右"},
+  {c:"飯",zy:"ㄈㄢˋ",book:3,lesson:"3-06",parts:["食","反"],semantic:"食",phonetic:"反",meaning:"飯食",struct:"左右"},
+  {c:"分",zy:"ㄈㄣ",book:3,lesson:"3-08",parts:["八","刀"],semantic:"刀",meaning:"分開",struct:"上下"},
+  {c:"浮",zy:"ㄈㄨˊ",book:3,lesson:"3-12",parts:["氵","孚"],semantic:"氵",phonetic:"孚",meaning:"浮起",struct:"左右"},
+  {c:"翻",zy:"ㄈㄢ",book:3,lesson:"3-12",parts:["番","羽"],semantic:"羽",phonetic:"番",meaning:"翻轉",struct:"上下"},
+
+  // ── 第4冊 ──
+  {c:"飽",zy:"ㄅㄠˇ",book:4,lesson:"4-04",parts:["食","包"],semantic:"食",phonetic:"包",meaning:"吃飽",struct:"左右"},
+  {c:"比",zy:"ㄅㄧˇ",book:4,lesson:"4-06",parts:["比"],semantic:"比",meaning:"比較",struct:"獨體"},
+  {c:"敗",zy:"ㄅㄞˋ",book:4,lesson:"4-08",parts:["攵","貝"],semantic:"攵",phonetic:"貝",meaning:"失敗",struct:"左右"},
+  {c:"棒",zy:"ㄅㄤˋ",book:4,lesson:"4-09",parts:["木","奉"],semantic:"木",phonetic:"奉",meaning:"棒子、很棒",struct:"左右"},
+  {c:"伴",zy:"ㄅㄢˋ",book:4,lesson:"4-10",parts:["亻","半"],semantic:"亻",phonetic:"半",meaning:"同伴",struct:"左右"},
+  {c:"拜",zy:"ㄅㄞˋ",book:4,lesson:"4-11",parts:["手"],semantic:"手",meaning:"拜訪",struct:"獨體"},
+  {c:"寶",zy:"ㄅㄠˇ",book:4,lesson:"4-11",parts:["宀","缶"],semantic:"宀",phonetic:"缶",meaning:"寶貝",struct:"上下"},
+  {c:"貝",zy:"ㄅㄟˋ",book:4,lesson:"4-11",parts:["貝"],semantic:"貝",meaning:"貝殼",struct:"獨體"},
+  {c:"補",zy:"ㄅㄨˇ",book:4,lesson:"4-11",parts:["衤","甫"],semantic:"衤",phonetic:"甫",meaning:"補充",struct:"左右"},
+  {c:"奔",zy:"ㄅㄣ",book:4,lesson:"4-12",parts:["大","卉"],semantic:"大",phonetic:"卉",meaning:"奔跑",struct:"上下"},
+  {c:"捧",zy:"ㄆㄥˇ",book:4,lesson:"4-06",parts:["扌","奉"],semantic:"扌",phonetic:"奉",meaning:"捧著",struct:"左右"},
+  {c:"盤",zy:"ㄆㄢˊ",book:4,lesson:"4-09",parts:["皿","般"],semantic:"皿",phonetic:"般",meaning:"盤子",struct:"上下"},
+  {c:"配",zy:"ㄆㄟˋ",book:4,lesson:"4-09",parts:["酉","己"],semantic:"酉",phonetic:"己",meaning:"配合",struct:"左右"},
+  {c:"碰",zy:"ㄆㄥˋ",book:4,lesson:"4-10",parts:["石","逢"],semantic:"石",phonetic:"逢",meaning:"碰撞",struct:"左右"},
+  {c:"破",zy:"ㄆㄛˋ",book:4,lesson:"4-10",parts:["石","皮"],semantic:"石",phonetic:"皮",meaning:"破壞",struct:"左右"},
+  {c:"妙",zy:"ㄇㄧㄠˋ",book:4,lesson:"4-01",parts:["女","少"],semantic:"女",phonetic:"少",meaning:"美妙",struct:"左右"},
+  {c:"貓",zy:"ㄇㄠ",book:4,lesson:"4-01",parts:["犭","苗"],semantic:"犭",phonetic:"苗",meaning:"貓咪",struct:"左右"},
+  {c:"迷",zy:"ㄇㄧˊ",book:4,lesson:"4-02",parts:["辶","米"],semantic:"辶",phonetic:"米",meaning:"迷路",struct:"半包圍"},
+  {c:"漠",zy:"ㄇㄛˋ",book:4,lesson:"4-03",parts:["氵","莫"],semantic:"氵",phonetic:"莫",meaning:"沙漠",struct:"左右"},
+  {c:"母",zy:"ㄇㄨˇ",book:4,lesson:"4-07",parts:["母"],semantic:"母",meaning:"母親",struct:"獨體"},
+  {c:"賣",zy:"ㄇㄞˋ",book:4,lesson:"4-08",parts:["買"],semantic:"買",meaning:"賣東西",struct:"上下"},
+  {c:"買",zy:"ㄇㄞˇ",book:4,lesson:"4-08",parts:["貝"],semantic:"貝",meaning:"買東西",struct:"上下"},
+  {c:"魔",zy:"ㄇㄛˊ",book:4,lesson:"4-09",parts:["鬼","麻"],semantic:"鬼",phonetic:"麻",meaning:"魔法",struct:"半包圍"},
+  {c:"非",zy:"ㄈㄟ",book:4,lesson:"4-03",parts:["非"],semantic:"非",meaning:"是非",struct:"獨體"},
+  {c:"夫",zy:"ㄈㄨ",book:4,lesson:"4-04",parts:["大"],semantic:"大",meaning:"丈夫",struct:"獨體"},
+  {c:"負",zy:"ㄈㄨˋ",book:4,lesson:"4-05",parts:["貝","刀"],semantic:"貝",phonetic:"刀",meaning:"負責",struct:"上下"},
+  {c:"法",zy:"ㄈㄚˇ",book:4,lesson:"4-05",parts:["氵","去"],semantic:"氵",phonetic:"去",meaning:"方法",struct:"左右"},
+  {c:"方",zy:"ㄈㄤ",book:4,lesson:"4-05",parts:["方"],semantic:"方",meaning:"方向",struct:"獨體"},
+  {c:"腹",zy:"ㄈㄨˋ",book:4,lesson:"4-06",parts:["月","复"],semantic:"月",phonetic:"复",meaning:"腹部",struct:"左右"},
+  {c:"凡",zy:"ㄈㄢˊ",book:4,lesson:"4-07",parts:["几"],semantic:"几",meaning:"平凡",struct:"獨體"},
+  {c:"煩",zy:"ㄈㄢˊ",book:4,lesson:"4-10",parts:["火","頁"],semantic:"火",phonetic:"頁",meaning:"煩惱",struct:"左右"},
+  {c:"搭",zy:"ㄉㄚ",book:4,lesson:"4-01",parts:["扌","荅"],semantic:"扌",phonetic:"荅",meaning:"搭乘",struct:"左右"},
+  {c:"第",zy:"ㄉㄧˋ",book:4,lesson:"4-02",parts:["⺮","弟"],semantic:"⺮",phonetic:"弟",meaning:"第一",struct:"上下"},
+  {c:"滴",zy:"ㄉㄧ",book:4,lesson:"4-02",parts:["氵","啇"],semantic:"氵",phonetic:"啇",meaning:"水滴",struct:"左右"},
+  {c:"丟",zy:"ㄉㄧㄡ",book:4,lesson:"4-02",parts:["一","去"],semantic:"一",phonetic:"去",meaning:"丟掉",struct:"上下"},
+  {c:"掉",zy:"ㄉㄧㄠˋ",book:4,lesson:"4-02",parts:["扌","卓"],semantic:"扌",phonetic:"卓",meaning:"掉落",struct:"左右"},
+  {c:"稻",zy:"ㄉㄠˋ",book:4,lesson:"4-04",parts:["禾","舀"],semantic:"禾",phonetic:"舀",meaning:"稻子",struct:"左右"},
+  {c:"迪",zy:"ㄉㄧˊ",book:4,lesson:"4-07",parts:["辶","由"],semantic:"辶",phonetic:"由",meaning:"啟迪",struct:"半包圍"},
+  {c:"燈",zy:"ㄉㄥ",book:4,lesson:"4-08",parts:["火","登"],semantic:"火",phonetic:"登",meaning:"燈光",struct:"左右"},
+  {c:"電",zy:"ㄉㄧㄢˋ",book:4,lesson:"4-08",parts:["雨","申"],semantic:"雨",phonetic:"申",meaning:"電力",struct:"上下"},
+  {c:"單",zy:"ㄉㄢ",book:4,lesson:"4-10",parts:["口"],semantic:"口",meaning:"單一",struct:"上下"},
+  {c:"搗",zy:"ㄉㄠˇ",book:4,lesson:"4-12",parts:["扌","島"],semantic:"扌",phonetic:"島",meaning:"搗碎",struct:"左右"},
+  {c:"探",zy:"ㄊㄢˋ",book:4,lesson:"4-01",parts:["扌","深"],semantic:"扌",phonetic:"深",meaning:"探索",struct:"左右"},
+  {c:"塘",zy:"ㄊㄤˊ",book:4,lesson:"4-04",parts:["土","唐"],semantic:"土",phonetic:"唐",meaning:"水塘",struct:"左右"},
+  {c:"臺",zy:"ㄊㄞˊ",book:4,lesson:"4-06",parts:["至"],semantic:"至",meaning:"舞臺",struct:"上下"},
+  {c:"踢",zy:"ㄊㄧ",book:4,lesson:"4-06",parts:["足","易"],semantic:"足",phonetic:"易",meaning:"踢球",struct:"左右"},
+  {c:"調",zy:"ㄉㄧㄠˋ",book:4,lesson:"4-09",parts:["言","周"],semantic:"言",phonetic:"周",meaning:"調整",struct:"左右"},
+  {c:"特",zy:"ㄊㄜˋ",book:4,lesson:"4-10",parts:["牛","寺"],semantic:"牛",phonetic:"寺",meaning:"特別",struct:"左右"},
+  {c:"託",zy:"ㄊㄨㄛ",book:4,lesson:"4-11",parts:["言","乇"],semantic:"言",phonetic:"乇",meaning:"託付",struct:"左右"},
+  {c:"吐",zy:"ㄊㄨˇ",book:4,lesson:"4-11",parts:["口","土"],semantic:"口",phonetic:"土",meaning:"吐出",struct:"左右"},
+  {c:"躺",zy:"ㄊㄤˇ",book:4,lesson:"4-12",parts:["身","尚"],semantic:"身",phonetic:"尚",meaning:"躺下",struct:"左右"},
+  {c:"農",zy:"ㄋㄨㄥˊ",book:4,lesson:"4-04",parts:["辰"],semantic:"辰",meaning:"農業",struct:"上下"},
+  {c:"扭",zy:"ㄋㄧㄡˇ",book:4,lesson:"4-04",parts:["扌","丑"],semantic:"扌",phonetic:"丑",meaning:"扭轉",struct:"左右"},
+  {c:"泥",zy:"ㄋㄧˊ",book:4,lesson:"4-04",parts:["氵","尼"],semantic:"氵",phonetic:"尼",meaning:"泥土",struct:"左右"},
+  {c:"努",zy:"ㄋㄨˇ",book:4,lesson:"4-04",parts:["力","奴"],semantic:"力",phonetic:"奴",meaning:"努力",struct:"上下"},
+  {c:"男",zy:"ㄋㄢˊ",book:4,lesson:"4-07",parts:["田","力"],semantic:"田",phonetic:"力",meaning:"男生",struct:"上下"},
+  {c:"女",zy:"ㄋㄩˇ",book:4,lesson:"4-07",parts:["女"],semantic:"女",meaning:"女生",struct:"獨體"},
+  {c:"難",zy:"ㄋㄢˊ",book:4,lesson:"4-09",parts:["隹","堇"],semantic:"隹",phonetic:"堇",meaning:"困難",struct:"左右"},
+  {c:"內",zy:"ㄋㄟˋ",book:4,lesson:"4-11",parts:["入"],semantic:"入",meaning:"內部",struct:"半包圍"},
+  {c:"娘",zy:"ㄋㄧㄤˊ",book:4,lesson:"4-12",parts:["女","良"],semantic:"女",phonetic:"良",meaning:"姑娘",struct:"左右"},
+  {c:"鬧",zy:"ㄋㄠˋ",book:4,lesson:"4-12",parts:["門","市"],semantic:"門",phonetic:"市",meaning:"熱鬧",struct:"全包圍"},
+  {c:"旅",zy:"ㄌㄩˇ",book:4,lesson:"4-01",parts:["方","旅"],semantic:"方",phonetic:"旅",meaning:"旅行",struct:"左右"},
+  {c:"流",zy:"ㄌㄧㄡˊ",book:4,lesson:"4-02",parts:["氵","㐬"],semantic:"氵",phonetic:"㐬",meaning:"流動",struct:"左右"},
+  {c:"浪",zy:"ㄌㄤˋ",book:4,lesson:"4-02",parts:["氵","良"],semantic:"氵",phonetic:"良",meaning:"浪花",struct:"左右"},
+  {c:"落",zy:"ㄌㄨㄛˋ",book:4,lesson:"4-03",parts:["艹","洛"],semantic:"艹",phonetic:"洛",meaning:"落下",struct:"上下"},
+  {c:"利",zy:"ㄌㄧˋ",book:4,lesson:"4-05",parts:["刀","禾"],semantic:"刀",phonetic:"禾",meaning:"利益",struct:"左右"},
+  {c:"離",zy:"ㄌㄧˊ",book:4,lesson:"4-07",parts:["隹","离"],semantic:"隹",phonetic:"离",meaning:"離開",struct:"左右"},
+  {c:"料",zy:"ㄌㄧㄠˋ",book:4,lesson:"4-08",parts:["斗","米"],semantic:"斗",phonetic:"米",meaning:"材料",struct:"左右"},
+  {c:"淚",zy:"ㄌㄟˋ",book:4,lesson:"4-10",parts:["氵","戾"],semantic:"氵",phonetic:"戾",meaning:"眼淚",struct:"左右"},
+  {c:"裂",zy:"ㄌㄧㄝˋ",book:4,lesson:"4-11",parts:["衣","列"],semantic:"衣",phonetic:"列",meaning:"裂開",struct:"上下"},
+  {c:"公",zy:"ㄍㄨㄥ",book:4,lesson:"4-01",parts:["八","厶"],semantic:"八",phonetic:"厶",meaning:"公共",struct:"上下"},
+  {c:"觀",zy:"ㄍㄨㄢ",book:4,lesson:"4-03",parts:["見","雚"],semantic:"見",phonetic:"雚",meaning:"觀察",struct:"左右"},
+  {c:"搞",zy:"ㄍㄠˇ",book:4,lesson:"4-04",parts:["扌","高"],semantic:"扌",phonetic:"高",meaning:"搞定",struct:"左右"},
+  {c:"工",zy:"ㄍㄨㄥ",book:4,lesson:"4-05",parts:["工"],semantic:"工",meaning:"工作",struct:"獨體"},
+  {c:"改",zy:"ㄍㄞˇ",book:4,lesson:"4-05",parts:["攵","己"],semantic:"攵",phonetic:"己",meaning:"改變",struct:"左右"},
+  {c:"夠",zy:"ㄍㄡˋ",book:4,lesson:"4-06",parts:["夕","句"],semantic:"夕",phonetic:"句",meaning:"足夠",struct:"左右"},
+  {c:"告",zy:"ㄍㄠˋ",book:4,lesson:"4-06",parts:["口","牛"],semantic:"口",phonetic:"牛",meaning:"告訴",struct:"上下"},
+  {c:"貴",zy:"ㄍㄨㄟˋ",book:4,lesson:"4-08",parts:["貝","臾"],semantic:"貝",phonetic:"臾",meaning:"珍貴",struct:"上下"},
+  {c:"功",zy:"ㄍㄨㄥ",book:4,lesson:"4-08",parts:["力","工"],semantic:"力",phonetic:"工",meaning:"功勞",struct:"左右"},
+  {c:"孤",zy:"ㄍㄨ",book:4,lesson:"4-10",parts:["子","瓜"],semantic:"子",phonetic:"瓜",meaning:"孤單",struct:"左右"},
+  {c:"鴿",zy:"ㄍㄜ",book:4,lesson:"4-11",parts:["鳥","合"],semantic:"鳥",phonetic:"合",meaning:"鴿子",struct:"左右"},
+  {c:"顧",zy:"ㄍㄨˋ",book:4,lesson:"4-11",parts:["頁","雇"],semantic:"頁",phonetic:"雇",meaning:"照顧",struct:"左右"},
+  {c:"姑",zy:"ㄍㄨ",book:4,lesson:"4-12",parts:["女","古"],semantic:"女",phonetic:"古",meaning:"姑姑",struct:"左右"},
+  {c:"桂",zy:"ㄍㄨㄟˋ",book:4,lesson:"4-12",parts:["木","圭"],semantic:"木",phonetic:"圭",meaning:"桂花",struct:"左右"},
+  {c:"棍",zy:"ㄍㄨㄣˋ",book:4,lesson:"4-12",parts:["木","昆"],semantic:"木",phonetic:"昆",meaning:"棍子",struct:"左右"},
+  {c:"枯",zy:"ㄎㄨ",book:4,lesson:"4-02",parts:["木","古"],semantic:"木",phonetic:"古",meaning:"枯萎",struct:"左右"},
+  {c:"渴",zy:"ㄎㄜˇ",book:4,lesson:"4-02",parts:["氵","曷"],semantic:"氵",phonetic:"曷",meaning:"口渴",struct:"左右"},
+  {c:"塊",zy:"ㄎㄨㄞˋ",book:4,lesson:"4-10",parts:["土","鬼"],semantic:"土",phonetic:"鬼",meaning:"一塊",struct:"左右"},
+  {c:"砍",zy:"ㄎㄢˇ",book:4,lesson:"4-12",parts:["石","欠"],semantic:"石",phonetic:"欠",meaning:"砍樹",struct:"左右"},
+  {c:"黑",zy:"ㄏㄟ",book:4,lesson:"4-01",parts:["黑"],semantic:"黑",meaning:"黑色",struct:"上下"},
+  {c:"昏",zy:"ㄏㄨㄣ",book:4,lesson:"4-02",parts:["日","氏"],semantic:"日",phonetic:"氏",meaning:"昏暗",struct:"上下"},
+  {c:"湖",zy:"ㄏㄨˊ",book:4,lesson:"4-03",parts:["氵","胡"],semantic:"氵",phonetic:"胡",meaning:"湖泊",struct:"左右"},
+  {c:"換",zy:"ㄏㄨㄢˋ",book:4,lesson:"4-05",parts:["扌","奐"],semantic:"扌",phonetic:"奐",meaning:"換新",struct:"左右"},
+  {c:"合",zy:"ㄏㄜˊ",book:4,lesson:"4-05",parts:["口"],semantic:"口",meaning:"合適",struct:"上下"},
+  {c:"孩",zy:"ㄏㄞˊ",book:4,lesson:"4-07",parts:["子","亥"],semantic:"子",phonetic:"亥",meaning:"孩子",struct:"左右"},
+  {c:"虹",zy:"ㄏㄨㄥˊ",book:4,lesson:"4-09",parts:["虫","工"],semantic:"虫",phonetic:"工",meaning:"彩虹",struct:"左右"},
+  {c:"痕",zy:"ㄏㄣˊ",book:4,lesson:"4-11",parts:["疒","艮"],semantic:"疒",phonetic:"艮",meaning:"痕跡",struct:"半包圍"},
+  {c:"尖",zy:"ㄐㄧㄢ",book:4,lesson:"4-01",parts:["小","大"],semantic:"小",phonetic:"大",meaning:"尖銳",struct:"上下"},
+  {c:"界",zy:"ㄐㄧㄝˋ",book:4,lesson:"4-01",parts:["田","介"],semantic:"田",phonetic:"介",meaning:"界線",struct:"上下"},
+  {c:"精",zy:"ㄐㄧㄥ",book:4,lesson:"4-02",parts:["米","青"],semantic:"米",phonetic:"青",meaning:"精神",struct:"左右"},
+  {c:"救",zy:"ㄐㄧㄡˋ",book:4,lesson:"4-02",parts:["攵","求"],semantic:"攵",phonetic:"求",meaning:"救人",struct:"左右"},
+  {c:"覺",zy:"ㄐㄩㄝˊ",book:4,lesson:"4-02",parts:["見","學"],semantic:"見",phonetic:"學",meaning:"感覺",struct:"上下"},
+  {c:"經",zy:"ㄐㄧㄥ",book:4,lesson:"4-03",parts:["糸","巠"],semantic:"糸",phonetic:"巠",meaning:"經過",struct:"左右"},
+  {c:"漸",zy:"ㄐㄧㄢˋ",book:4,lesson:"4-05",parts:["氵","斬"],semantic:"氵",phonetic:"斬",meaning:"漸漸",struct:"左右"},
+  {c:"靜",zy:"ㄐㄧㄥˋ",book:4,lesson:"4-07",parts:["青","爭"],semantic:"青",phonetic:"爭",meaning:"安靜",struct:"左右"},
+  {c:"雞",zy:"ㄐㄧ",book:4,lesson:"4-07",parts:["鳥","奚"],semantic:"鳥",phonetic:"奚",meaning:"雞肉",struct:"左右"},
+  {c:"幾",zy:"ㄐㄧˇ",book:4,lesson:"4-09",parts:["幺"],semantic:"幺",meaning:"幾個",struct:"獨體"},
+  {c:"將",zy:"ㄐㄧㄤ",book:4,lesson:"4-09",parts:["寸","爿"],semantic:"寸",phonetic:"爿",meaning:"將來",struct:"左右"},
+  {c:"件",zy:"ㄐㄧㄢˋ",book:4,lesson:"4-11",parts:["亻","牛"],semantic:"亻",phonetic:"牛",meaning:"條件",struct:"左右"},
+  {c:"圈",zy:"ㄑㄩㄢ",book:4,lesson:"4-02",parts:["囗","卷"],semantic:"囗",phonetic:"卷",meaning:"圓圈",struct:"全包圍"},
+  {c:"親",zy:"ㄑㄧㄣ",book:4,lesson:"4-05",parts:["見","亲"],semantic:"見",phonetic:"亲",meaning:"親人",struct:"左右"},
+  {c:"切",zy:"ㄑㄧㄝ",book:4,lesson:"4-05",parts:["刀","七"],semantic:"刀",phonetic:"七",meaning:"切菜",struct:"左右"},
+  {c:"球",zy:"ㄑㄧㄡˊ",book:4,lesson:"4-06",parts:["王","求"],semantic:"王",phonetic:"求",meaning:"球類",struct:"左右"},
+  {c:"求",zy:"ㄑㄧㄡˊ",book:4,lesson:"4-07",parts:["水"],semantic:"水",meaning:"請求",struct:"獨體"},
+  {c:"其",zy:"ㄑㄧˊ",book:4,lesson:"4-10",parts:["八"],semantic:"八",meaning:"其他",struct:"上下"},
+  {c:"悄",zy:"ㄑㄧㄠˇ",book:4,lesson:"4-10",parts:["忄","肖"],semantic:"忄",phonetic:"肖",meaning:"悄悄",struct:"左右"},
+  {c:"行",zy:"ㄒㄧㄥˊ",book:4,lesson:"4-01",parts:["行"],semantic:"行",meaning:"行走",struct:"獨體"},
+  {c:"險",zy:"ㄒㄧㄢˇ",book:4,lesson:"4-01",parts:["阝","僉"],semantic:"阝",phonetic:"僉",meaning:"危險",struct:"左右"},
+  {c:"喜",zy:"ㄒㄧˇ",book:4,lesson:"4-03",parts:["口","壴"],semantic:"口",phonetic:"壴",meaning:"喜歡",struct:"上下"},
+  {c:"希",zy:"ㄒㄧ",book:4,lesson:"4-03",parts:["巾","爻"],semantic:"巾",phonetic:"爻",meaning:"希望",struct:"上下"},
+  {c:"現",zy:"ㄒㄧㄢˋ",book:4,lesson:"4-05",parts:["王","見"],semantic:"王",phonetic:"見",meaning:"現在",struct:"左右"},
+  {c:"信",zy:"ㄒㄧㄣˋ",book:4,lesson:"4-06",parts:["亻","言"],semantic:"亻",phonetic:"言",meaning:"相信",struct:"左右"},
+  {c:"些",zy:"ㄒㄧㄝ",book:4,lesson:"4-07",parts:["二","此"],semantic:"二",phonetic:"此",meaning:"一些",struct:"上下"},
+  {c:"消",zy:"ㄒㄧㄠ",book:4,lesson:"4-09",parts:["氵","肖"],semantic:"氵",phonetic:"肖",meaning:"消失",struct:"左右"},
+  {c:"雪",zy:"ㄒㄩㄝˇ",book:4,lesson:"4-10",parts:["雨","彗"],semantic:"雨",phonetic:"彗",meaning:"下雪",struct:"上下"},
+  {c:"仙",zy:"ㄒㄧㄢ",book:4,lesson:"4-12",parts:["亻","山"],semantic:"亻",phonetic:"山",meaning:"神仙",struct:"左右"},
+  {c:"針",zy:"ㄓㄣ",book:4,lesson:"4-01",parts:["金","十"],semantic:"金",phonetic:"十",meaning:"針線",struct:"左右"},
+  {c:"植",zy:"ㄓˊ",book:4,lesson:"4-02",parts:["木","直"],semantic:"木",phonetic:"直",meaning:"植物",struct:"左右"},
+  {c:"珍",zy:"ㄓㄣ",book:4,lesson:"4-03",parts:["王","㐱"],semantic:"王",phonetic:"㐱",meaning:"珍貴",struct:"左右"},
+  {c:"珠",zy:"ㄓㄨ",book:4,lesson:"4-03",parts:["王","朱"],semantic:"王",phonetic:"朱",meaning:"珍珠",struct:"左右"},
+  {c:"壯",zy:"ㄓㄨㄤˋ",book:4,lesson:"4-03",parts:["士","爿"],semantic:"士",phonetic:"爿",meaning:"壯大",struct:"左右"},
+  {c:"整",zy:"ㄓㄥˇ",book:4,lesson:"4-06",parts:["攵","束"],semantic:"攵",phonetic:"束",meaning:"整理",struct:"上下"},
+  {c:"祝",zy:"ㄓㄨˋ",book:4,lesson:"4-06",parts:["礻","兄"],semantic:"礻",phonetic:"兄",meaning:"祝福",struct:"左右"},
+  {c:"啄",zy:"ㄓㄨㄛˊ",book:4,lesson:"4-07",parts:["口","豖"],semantic:"口",phonetic:"豖",meaning:"啄食",struct:"左右"},
+  {c:"助",zy:"ㄓㄨˋ",book:4,lesson:"4-07",parts:["力","且"],semantic:"力",phonetic:"且",meaning:"幫助",struct:"左右"},
+  {c:"終",zy:"ㄓㄨㄥ",book:4,lesson:"4-08",parts:["糸","冬"],semantic:"糸",phonetic:"冬",meaning:"終於",struct:"左右"},
+  {c:"紙",zy:"ㄓˇ",book:4,lesson:"4-09",parts:["糸","氏"],semantic:"糸",phonetic:"氏",meaning:"紙張",struct:"左右"},
+  {c:"蜘",zy:"ㄓ",book:4,lesson:"4-11",parts:["虫","知"],semantic:"虫",phonetic:"知",meaning:"蜘蛛",struct:"左右"},
+  {c:"蛛",zy:"ㄓㄨ",book:4,lesson:"4-11",parts:["虫","朱"],semantic:"虫",phonetic:"朱",meaning:"蜘蛛",struct:"左右"},
+  {c:"招",zy:"ㄓㄠ",book:4,lesson:"4-12",parts:["扌","召"],semantic:"扌",phonetic:"召",meaning:"招手",struct:"左右"},
+  {c:"車",zy:"ㄔㄜ",book:4,lesson:"4-01",parts:["車"],semantic:"車",meaning:"車子",struct:"獨體"},
+  {c:"吹",zy:"ㄔㄨㄟ",book:4,lesson:"4-01",parts:["口","欠"],semantic:"口",phonetic:"欠",meaning:"吹風",struct:"左右"},
+  {c:"場",zy:"ㄔㄤˊ",book:4,lesson:"4-03",parts:["土","昜"],semantic:"土",phonetic:"昜",meaning:"場地",struct:"左右"},
+  {c:"楚",zy:"ㄔㄨˇ",book:4,lesson:"4-04",parts:["木","疋"],semantic:"木",phonetic:"疋",meaning:"清楚",struct:"上下"},
+  {c:"察",zy:"ㄔㄚˊ",book:4,lesson:"4-05",parts:["宀","祭"],semantic:"宀",phonetic:"祭",meaning:"觀察",struct:"上下"},
+  {c:"晨",zy:"ㄔㄣˊ",book:4,lesson:"4-07",parts:["日","辰"],semantic:"日",phonetic:"辰",meaning:"早晨",struct:"上下"},
+  {c:"傳",zy:"ㄔㄨㄢˊ",book:4,lesson:"4-07",parts:["亻","專"],semantic:"亻",phonetic:"專",meaning:"傳遞",struct:"左右"},
+  {c:"吵",zy:"ㄔㄠˇ",book:4,lesson:"4-07",parts:["口","少"],semantic:"口",phonetic:"少",meaning:"吵鬧",struct:"左右"},
+  {c:"持",zy:"ㄔˊ",book:4,lesson:"4-08",parts:["扌","寺"],semantic:"扌",phonetic:"寺",meaning:"持續",struct:"左右"},
+  {c:"橙",zy:"ㄔㄥˊ",book:4,lesson:"4-09",parts:["木","登"],semantic:"木",phonetic:"登",meaning:"橙色",struct:"左右"},
+  {c:"處",zy:"ㄔㄨˇ",book:4,lesson:"4-11",parts:["夂","虍"],semantic:"夂",phonetic:"虍",meaning:"處理",struct:"半包圍"},
+  {c:"士",zy:"ㄕˋ",book:4,lesson:"4-01",parts:["士"],semantic:"士",meaning:"士兵",struct:"獨體"},
+  {c:"世",zy:"ㄕˋ",book:4,lesson:"4-01",parts:["世"],semantic:"世",meaning:"世界",struct:"獨體"},
+  {c:"甩",zy:"ㄕㄨㄞˇ",book:4,lesson:"4-02",parts:["甩"],semantic:"甩",meaning:"甩開",struct:"獨體"},
+  {c:"式",zy:"ㄕˋ",book:4,lesson:"4-03",parts:["工","弋"],semantic:"工",phonetic:"弋",meaning:"方式",struct:"獨體"},
+  {c:"收",zy:"ㄕㄡ",book:4,lesson:"4-05",parts:["攵","丩"],semantic:"攵",phonetic:"丩",meaning:"收到",struct:"左右"},
+  {c:"燒",zy:"ㄕㄠ",book:4,lesson:"4-08",parts:["火","堯"],semantic:"火",phonetic:"堯",meaning:"燒烤",struct:"左右"},
+  {c:"失",zy:"ㄕ",book:4,lesson:"4-08",parts:["大"],semantic:"大",meaning:"失去",struct:"獨體"},
+  {c:"神",zy:"ㄕㄣˊ",book:4,lesson:"4-09",parts:["礻","申"],semantic:"礻",phonetic:"申",meaning:"神明",struct:"左右"},
+  {c:"石",zy:"ㄕˊ",book:4,lesson:"4-11",parts:["石"],semantic:"石",meaning:"石頭",struct:"獨體"},
+  {c:"受",zy:"ㄕㄡˋ",book:4,lesson:"4-12",parts:["又","爪"],semantic:"又",phonetic:"爪",meaning:"接受",struct:"上下"},
+  {c:"柔",zy:"ㄖㄡˊ",book:4,lesson:"4-03",parts:["木","矛"],semantic:"木",phonetic:"矛",meaning:"柔軟",struct:"上下"},
+  {c:"入",zy:"ㄖㄨˋ",book:4,lesson:"4-03",parts:["入"],semantic:"入",meaning:"入口",struct:"獨體"},
+  {c:"讓",zy:"ㄖㄤˋ",book:4,lesson:"4-06",parts:["言","襄"],semantic:"言",phonetic:"襄",meaning:"讓步",struct:"左右"},
+  {c:"迎",zy:"ㄧㄥˊ",book:4,lesson:"4-03",parts:["辶","卯"],semantic:"辶",phonetic:"卯",meaning:"迎接",struct:"半包圍"},
+  {c:"蚓",zy:"ㄧㄣˇ",book:4,lesson:"4-04",parts:["虫","引"],semantic:"虫",phonetic:"引",meaning:"蚯蚓",struct:"左右"},
+  {c:"淹",zy:"ㄧㄢ",book:4,lesson:"4-04",parts:["氵","奄"],semantic:"氵",phonetic:"奄",meaning:"淹水",struct:"左右"},
+  {c:"爺",zy:"ㄧㄝˊ",book:4,lesson:"4-04",parts:["父","耶"],semantic:"父",phonetic:"耶",meaning:"爺爺",struct:"左右"},
+  {c:"已",zy:"ㄧˇ",book:4,lesson:"4-08",parts:["己"],semantic:"己",meaning:"已經",struct:"獨體"},
+  {c:"宜",zy:"ㄧˊ",book:4,lesson:"4-08",parts:["宀","且"],semantic:"宀",phonetic:"且",meaning:"適宜",struct:"上下"},
+  {c:"顏",zy:"ㄧㄢˊ",book:4,lesson:"4-09",parts:["頁","彦"],semantic:"頁",phonetic:"彦",meaning:"顏色",struct:"左右"},
+  {c:"鴨",zy:"ㄧㄚ",book:4,lesson:"4-10",parts:["鳥","甲"],semantic:"鳥",phonetic:"甲",meaning:"鴨子",struct:"左右"},
+  {c:"藥",zy:"ㄧㄠˋ",book:4,lesson:"4-12",parts:["艹","樂"],semantic:"艹",phonetic:"樂",meaning:"藥物",struct:"上下"},
+  {c:"養",zy:"ㄧㄤˇ",book:4,lesson:"4-12",parts:["食","羊"],semantic:"食",phonetic:"羊",meaning:"養育",struct:"上下"},
+  {c:"夜",zy:"ㄧㄝˋ",book:4,lesson:"4-12",parts:["夕","亦"],semantic:"夕",phonetic:"亦",meaning:"夜晚",struct:"左右"},
+  {c:"望",zy:"ㄨㄤˋ",book:4,lesson:"4-03",parts:["月","亡"],semantic:"月",phonetic:"亡",meaning:"盼望",struct:"上下"},
+  {c:"尾",zy:"ㄨㄟˇ",book:4,lesson:"4-04",parts:["尸","毛"],semantic:"尸",phonetic:"毛",meaning:"尾巴",struct:"半包圍"},
+  {c:"窩",zy:"ㄨㄛ",book:4,lesson:"4-07",parts:["穴","咼"],semantic:"穴",phonetic:"咼",meaning:"窩巢",struct:"上下"},
+  {c:"碗",zy:"ㄨㄢˇ",book:4,lesson:"4-10",parts:["石","宛"],semantic:"石",phonetic:"宛",meaning:"碗筷",struct:"左右"},
+  {c:"園",zy:"ㄩㄢˊ",book:4,lesson:"4-01",parts:["囗","袁"],semantic:"囗",phonetic:"袁",meaning:"花園",struct:"全包圍"},
+  {c:"雨",zy:"ㄩˇ",book:4,lesson:"4-03",parts:["雨"],semantic:"雨",meaning:"下雨",struct:"獨體"},
+  {c:"於",zy:"ㄩˊ",book:4,lesson:"4-05",parts:["方","乌"],semantic:"方",phonetic:"乌",meaning:"於是",struct:"左右"},
+  {c:"約",zy:"ㄩㄝ",book:4,lesson:"4-08",parts:["糸","勺"],semantic:"糸",phonetic:"勺",meaning:"約定",struct:"左右"},
+  {c:"遇",zy:"ㄩˋ",book:4,lesson:"4-10",parts:["辶","禺"],semantic:"辶",phonetic:"禺",meaning:"遇到",struct:"半包圍"},
+  {c:"羽",zy:"ㄩˇ",book:4,lesson:"4-10",parts:["羽"],semantic:"羽",meaning:"羽毛",struct:"獨體"},
+  {c:"玉",zy:"ㄩˋ",book:4,lesson:"4-12",parts:["王"],semantic:"王",meaning:"玉石",struct:"獨體"},
+  {c:"運",zy:"ㄩㄣˋ",book:4,lesson:"4-12",parts:["辶","軍"],semantic:"辶",phonetic:"軍",meaning:"運動",struct:"半包圍"},
+  // ── 第5冊 ──
+  {c:"斑",zy:"ㄅㄢ",book:5,lesson:"5-01",parts:["文"],semantic:"文",meaning:"斑點",struct:"左右"},
+  {c:"悲",zy:"ㄅㄟ",book:5,lesson:"5-01",parts:["心","非"],semantic:"心",phonetic:"非",meaning:"悲傷",struct:"上下"},
+  {c:"並",zy:"ㄅㄧㄥˋ",book:5,lesson:"5-02",parts:["並"],semantic:"並",meaning:"並排",struct:"獨體"},
+  {c:"板",zy:"ㄅㄢˇ",book:5,lesson:"5-03",parts:["木","反"],semantic:"木",phonetic:"反",meaning:"木板",struct:"左右"},
+  {c:"本",zy:"ㄅㄣˇ",book:5,lesson:"5-03",parts:["木"],semantic:"木",meaning:"根本",struct:"獨體"},
+  {c:"備",zy:"ㄅㄟˋ",book:5,lesson:"5-03",parts:["亻","備"],semantic:"亻",phonetic:"備",meaning:"準備",struct:"左右"},
+  {c:"部",zy:"ㄅㄨˋ",book:5,lesson:"5-06",parts:["邑","咅"],semantic:"邑",phonetic:"咅",meaning:"部分",struct:"左右"},
+  {c:"閉",zy:"ㄅㄧˋ",book:5,lesson:"5-07",parts:["門","才"],semantic:"門",phonetic:"才",meaning:"關閉",struct:"全包圍"},
+  {c:"杯",zy:"ㄅㄟ",book:5,lesson:"5-08",parts:["木","不"],semantic:"木",phonetic:"不",meaning:"杯子",struct:"左右"},
+  {c:"般",zy:"ㄅㄢ",book:5,lesson:"5-09",parts:["舟","殳"],semantic:"舟",phonetic:"殳",meaning:"一般",struct:"左右"},
+  {c:"擺",zy:"ㄅㄞˇ",book:5,lesson:"5-11",parts:["扌","罷"],semantic:"扌",phonetic:"罷",meaning:"擺放",struct:"左右"},
+  {c:"票",zy:"ㄆㄧㄠˋ",book:5,lesson:"5-03",parts:["示","覀"],semantic:"示",phonetic:"覀",meaning:"票券",struct:"上下"},
+  {c:"排",zy:"ㄆㄞˊ",book:5,lesson:"5-05",parts:["扌","非"],semantic:"扌",phonetic:"非",meaning:"排列",struct:"左右"},
+  {c:"坡",zy:"ㄆㄛ",book:5,lesson:"5-07",parts:["土","皮"],semantic:"土",phonetic:"皮",meaning:"山坡",struct:"左右"},
+  {c:"瓶",zy:"ㄆㄧㄥˊ",book:5,lesson:"5-08",parts:["瓦","并"],semantic:"瓦",phonetic:"并",meaning:"瓶子",struct:"左右"},
+  {c:"品",zy:"ㄆㄧㄣˇ",book:5,lesson:"5-08",parts:["口"],semantic:"口",meaning:"品質",struct:"上下"},
+  {c:"炮",zy:"ㄆㄠˋ",book:5,lesson:"5-11",parts:["火","包"],semantic:"火",phonetic:"包",meaning:"炮竹",struct:"左右"},
+  {c:"蜜",zy:"ㄇㄧˋ",book:5,lesson:"5-02",parts:["虫","宓"],semantic:"虫",phonetic:"宓",meaning:"蜂蜜",struct:"上下"},
+  {c:"摸",zy:"ㄇㄛ",book:5,lesson:"5-04",parts:["扌","莫"],semantic:"扌",phonetic:"莫",meaning:"觸摸",struct:"左右"},
+  {c:"木",zy:"ㄇㄨˋ",book:5,lesson:"5-06",parts:["木"],semantic:"木",meaning:"木頭",struct:"獨體"},
+  {c:"瞞",zy:"ㄇㄢˊ",book:5,lesson:"5-07",parts:["目","滿"],semantic:"目",phonetic:"滿",meaning:"欺瞞",struct:"左右"},
+  {c:"默",zy:"ㄇㄛˋ",book:5,lesson:"5-12",parts:["黑","犬"],semantic:"黑",phonetic:"犬",meaning:"沉默",struct:"左右"},
+  {c:"房",zy:"ㄈㄤˊ",book:5,lesson:"5-02",parts:["戶","方"],semantic:"戶",phonetic:"方",meaning:"房子",struct:"半包圍"},
+  {c:"費",zy:"ㄈㄟˋ",book:5,lesson:"5-04",parts:["貝","弗"],semantic:"貝",phonetic:"弗",meaning:"費用",struct:"上下"},
+  {c:"服",zy:"ㄈㄨˊ",book:5,lesson:"5-10",parts:["月","㐬"],semantic:"月",phonetic:"㐬",meaning:"服務",struct:"左右"},
+  {c:"福",zy:"ㄈㄨˊ",book:5,lesson:"5-10",parts:["礻","畐"],semantic:"礻",phonetic:"畐",meaning:"幸福",struct:"左右"},
+  {c:"附",zy:"ㄈㄨˋ",book:5,lesson:"5-11",parts:["阝","付"],semantic:"阝",phonetic:"付",meaning:"附近",struct:"左右"},
+  {c:"待",zy:"ㄉㄞˋ",book:5,lesson:"5-01",parts:["彳","寺"],semantic:"彳",phonetic:"寺",meaning:"等待",struct:"左右"},
+  {c:"短",zy:"ㄉㄨㄢˇ",book:5,lesson:"5-01",parts:["矢","豆"],semantic:"矢",phonetic:"豆",meaning:"短長",struct:"左右"},
+  {c:"嘟",zy:"ㄉㄨ",book:5,lesson:"5-02",parts:["口","都"],semantic:"口",phonetic:"都",meaning:"嘟嘴",struct:"左右"},
+  {c:"懂",zy:"ㄉㄨㄥˇ",book:5,lesson:"5-04",parts:["忄","董"],semantic:"忄",phonetic:"董",meaning:"懂得",struct:"左右"},
+  {c:"斷",zy:"ㄉㄨㄢˋ",book:5,lesson:"5-06",parts:["斤","㡭"],semantic:"斤",phonetic:"㡭",meaning:"斷開",struct:"左右"},
+  {c:"堆",zy:"ㄉㄨㄟ",book:5,lesson:"5-08",parts:["土","隹"],semantic:"土",phonetic:"隹",meaning:"堆積",struct:"左右"},
+  {c:"導",zy:"ㄉㄠˇ",book:5,lesson:"5-09",parts:["寸","道"],semantic:"寸",phonetic:"道",meaning:"導引",struct:"上下"},
+  {c:"盪",zy:"ㄉㄤˋ",book:5,lesson:"5-10",parts:["皿","蕩"],semantic:"皿",phonetic:"蕩",meaning:"盪鞦韆",struct:"上下"},
+  {c:"代",zy:"ㄉㄞˋ",book:5,lesson:"5-10",parts:["亻","弋"],semantic:"亻",phonetic:"弋",meaning:"代替",struct:"左右"},
+  {c:"店",zy:"ㄉㄧㄢˋ",book:5,lesson:"5-11",parts:["广","占"],semantic:"广",phonetic:"占",meaning:"商店",struct:"半包圍"},
+  {c:"逗",zy:"ㄉㄡˋ",book:5,lesson:"5-12",parts:["辶","豆"],semantic:"辶",phonetic:"豆",meaning:"逗樂",struct:"半包圍"},
+  {c:"牠",zy:"ㄊㄚ",book:5,lesson:"5-01",parts:["牛","也"],semantic:"牛",phonetic:"也",meaning:"動物代詞",struct:"左右"},
+  {c:"吞",zy:"ㄊㄨㄣ",book:5,lesson:"5-01",parts:["口","天"],semantic:"口",phonetic:"天",meaning:"吞食",struct:"上下"},
+  {c:"彈",zy:"ㄊㄢˊ",book:5,lesson:"5-01",parts:["弓","單"],semantic:"弓",phonetic:"單",meaning:"彈琴",struct:"左右"},
+  {c:"它",zy:"ㄊㄚ",book:5,lesson:"5-01",parts:["宀","匕"],semantic:"宀",phonetic:"匕",meaning:"物代詞",struct:"上下"},
+  {c:"提",zy:"ㄊㄧˊ",book:5,lesson:"5-02",parts:["扌","是"],semantic:"扌",phonetic:"是",meaning:"提起",struct:"左右"},
+  {c:"拖",zy:"ㄊㄨㄛ",book:5,lesson:"5-02",parts:["扌","拓"],semantic:"扌",phonetic:"拓",meaning:"拖拉",struct:"左右"},
+  {c:"桃",zy:"ㄊㄠˊ",book:5,lesson:"5-02",parts:["木","兆"],semantic:"木",phonetic:"兆",meaning:"桃子",struct:"左右"},
+  {c:"統",zy:"ㄊㄨㄥˇ",book:5,lesson:"5-03",parts:["糸","充"],semantic:"糸",phonetic:"充",meaning:"統一",struct:"左右"},
+  {c:"桶",zy:"ㄊㄨㄥˇ",book:5,lesson:"5-04",parts:["木","甬"],semantic:"木",phonetic:"甬",meaning:"桶子",struct:"左右"},
+  {c:"貼",zy:"ㄊㄧㄝ",book:5,lesson:"5-05",parts:["貝","占"],semantic:"貝",phonetic:"占",meaning:"貼紙",struct:"左右"},
+  {c:"條",zy:"ㄊㄧㄠˊ",book:5,lesson:"5-05",parts:["木","攸"],semantic:"木",phonetic:"攸",meaning:"條件",struct:"左右"},
+  {c:"灘",zy:"ㄊㄢ",book:5,lesson:"5-08",parts:["氵","難"],semantic:"氵",phonetic:"難",meaning:"沙灘",struct:"左右"},
+  {c:"挑",zy:"ㄊㄧㄠ",book:5,lesson:"5-09",parts:["扌","兆"],semantic:"扌",phonetic:"兆",meaning:"挑選",struct:"左右"},
+  {c:"投",zy:"ㄊㄡˊ",book:5,lesson:"5-09",parts:["扌","殳"],semantic:"扌",phonetic:"殳",meaning:"投入",struct:"左右"},
+  {c:"團",zy:"ㄊㄨㄢˊ",book:5,lesson:"5-12",parts:["囗","專"],semantic:"囗",phonetic:"專",meaning:"團體",struct:"全包圍"},
+  {c:"堂",zy:"ㄊㄤˊ",book:5,lesson:"5-12",parts:["土","尚"],semantic:"土",phonetic:"尚",meaning:"課堂",struct:"上下"},
+  {c:"怒",zy:"ㄋㄨˋ",book:5,lesson:"5-04",parts:["心","奴"],semantic:"心",phonetic:"奴",meaning:"憤怒",struct:"上下"},
+  {c:"年",zy:"ㄋㄧㄢˊ",book:5,lesson:"5-05",parts:["年"],semantic:"年",meaning:"年紀",struct:"獨體"},
+  {c:"黏",zy:"ㄋㄧㄢˊ",book:5,lesson:"5-06",parts:["黍","占"],semantic:"黍",phonetic:"占",meaning:"黏貼",struct:"左右"},
+  {c:"碌",zy:"ㄌㄨˋ",book:5,lesson:"5-01",parts:["石","彔"],semantic:"石",phonetic:"彔",meaning:"忙碌",struct:"左右"},
+  {c:"樂",zy:"ㄌㄜˋ",book:5,lesson:"5-01",parts:["木"],semantic:"木",meaning:"音樂",struct:"上下"},
+  {c:"連",zy:"ㄌㄧㄢˊ",book:5,lesson:"5-02",parts:["辶","車"],semantic:"辶",phonetic:"車",meaning:"連接",struct:"半包圍"},
+  {c:"理",zy:"ㄌㄧˇ",book:5,lesson:"5-03",parts:["王","里"],semantic:"王",phonetic:"里",meaning:"道理",struct:"左右"},
+  {c:"量",zy:"ㄌㄧㄤˋ",book:5,lesson:"5-04",parts:["里","日"],semantic:"里",phonetic:"日",meaning:"數量",struct:"上下"},
+  {c:"亂",zy:"ㄌㄨㄢˋ",book:5,lesson:"5-04",parts:["乙"],semantic:"乙",meaning:"混亂",struct:"上下"},
+  {c:"另",zy:"ㄌㄧㄥˋ",book:5,lesson:"5-06",parts:["力","口"],semantic:"力",phonetic:"口",meaning:"另外",struct:"上下"},
+  {c:"類",zy:"ㄌㄟˋ",book:5,lesson:"5-08",parts:["貝","米"],semantic:"貝",phonetic:"米",meaning:"種類",struct:"左右"},
+  {c:"禮",zy:"ㄌㄧˇ",book:5,lesson:"5-10",parts:["礻","豊"],semantic:"礻",phonetic:"豊",meaning:"禮貌",struct:"左右"},
+  {c:"零",zy:"ㄌㄧㄥˊ",book:5,lesson:"5-11",parts:["雨","令"],semantic:"雨",phonetic:"令",meaning:"零件",struct:"上下"},
+  {c:"啦",zy:"ㄌㄚ",book:5,lesson:"5-12",parts:["口","拉"],semantic:"口",phonetic:"拉",meaning:"助詞",struct:"左右"},
+  {c:"古",zy:"ㄍㄨˇ",book:5,lesson:"5-04",parts:["口","十"],semantic:"口",phonetic:"十",meaning:"古老",struct:"上下"},
+  {c:"隔",zy:"ㄍㄜˊ",book:5,lesson:"5-05",parts:["阝","鬲"],semantic:"阝",phonetic:"鬲",meaning:"隔開",struct:"左右"},
+  {c:"桿",zy:"ㄍㄢˇ",book:5,lesson:"5-06",parts:["木","旱"],semantic:"木",phonetic:"旱",meaning:"桿子",struct:"左右"},
+  {c:"滾",zy:"ㄍㄨㄣˇ",book:5,lesson:"5-07",parts:["氵","袞"],semantic:"氵",phonetic:"袞",meaning:"滾動",struct:"左右"},
+  {c:"蓋",zy:"ㄍㄞˋ",book:5,lesson:"5-08",parts:["艹","盍"],semantic:"艹",phonetic:"盍",meaning:"蓋子",struct:"上下"},
+  {c:"況",zy:"ㄎㄨㄤˋ",book:5,lesson:"5-03",parts:["氵","兄"],semantic:"氵",phonetic:"兄",meaning:"情況",struct:"左右"},
+  {c:"胡",zy:"ㄏㄨˊ",book:5,lesson:"5-04",parts:["月","古"],semantic:"月",phonetic:"古",meaning:"胡說",struct:"左右"},
+  {c:"何",zy:"ㄏㄜˊ",book:5,lesson:"5-05",parts:["亻","可"],semantic:"亻",phonetic:"可",meaning:"何處",struct:"左右"},
+  {c:"混",zy:"ㄏㄨㄣˋ",book:5,lesson:"5-06",parts:["氵","昆"],semantic:"氵",phonetic:"昆",meaning:"混合",struct:"左右"},
+  {c:"航",zy:"ㄏㄤˊ",book:5,lesson:"5-07",parts:["舟","亢"],semantic:"舟",phonetic:"亢",meaning:"航行",struct:"左右"},
+  {c:"喊",zy:"ㄏㄢˇ",book:5,lesson:"5-09",parts:["口","咸"],semantic:"口",phonetic:"咸",meaning:"喊叫",struct:"左右"},
+  {c:"婚",zy:"ㄏㄨㄣ",book:5,lesson:"5-10",parts:["女","昏"],semantic:"女",phonetic:"昏",meaning:"婚禮",struct:"左右"},
+  {c:"互",zy:"ㄏㄨˋ",book:5,lesson:"5-10",parts:["互"],semantic:"互",meaning:"互相",struct:"獨體"},
+  {c:"壞",zy:"ㄏㄨㄞˋ",book:5,lesson:"5-11",parts:["土","褱"],semantic:"土",phonetic:"褱",meaning:"壞人",struct:"左右"},
+  {c:"假",zy:"ㄐㄧㄚˇ",book:5,lesson:"5-02",parts:["亻","叚"],semantic:"亻",phonetic:"叚",meaning:"假期",struct:"左右"},
+  {c:"計",zy:"ㄐㄧˋ",book:5,lesson:"5-03",parts:["言","十"],semantic:"言",phonetic:"十",meaning:"計畫",struct:"左右"},
+  {c:"角",zy:"ㄐㄧㄠˇ",book:5,lesson:"5-03",parts:["角"],semantic:"角",meaning:"角度",struct:"獨體"},
+  {c:"及",zy:"ㄐㄧˊ",book:5,lesson:"5-03",parts:["又"],semantic:"又",meaning:"及時",struct:"獨體"},
+  {c:"具",zy:"ㄐㄩˋ",book:5,lesson:"5-03",parts:["貝"],semantic:"貝",meaning:"工具",struct:"上下"},
+  {c:"居",zy:"ㄐㄩ",book:5,lesson:"5-04",parts:["尸","古"],semantic:"尸",phonetic:"古",meaning:"居住",struct:"半包圍"},
+  {c:"級",zy:"ㄐㄧˊ",book:5,lesson:"5-05",parts:["糸","及"],semantic:"糸",phonetic:"及",meaning:"年級",struct:"左右"},
+  {c:"解",zy:"ㄐㄧㄝˇ",book:5,lesson:"5-06",parts:["刀","牛"],semantic:"刀",phonetic:"牛",meaning:"解決",struct:"左右"},
+  {c:"機",zy:"ㄐㄧ",book:5,lesson:"5-06",parts:["木","幾"],semantic:"木",phonetic:"幾",meaning:"機器",struct:"左右"},
+  {c:"景",zy:"ㄐㄧㄥˇ",book:5,lesson:"5-07",parts:["日","京"],semantic:"日",phonetic:"京",meaning:"景色",struct:"上下"},
+  {c:"寄",zy:"ㄐㄧˋ",book:5,lesson:"5-08",parts:["宀","奇"],semantic:"宀",phonetic:"奇",meaning:"寄信",struct:"上下"},
+  {c:"撿",zy:"ㄐㄧㄢˇ",book:5,lesson:"5-08",parts:["扌","僉"],semantic:"扌",phonetic:"僉",meaning:"撿起",struct:"左右"},
+  {c:"淨",zy:"ㄐㄧㄥˋ",book:5,lesson:"5-08",parts:["氵","爭"],semantic:"氵",phonetic:"爭",meaning:"乾淨",struct:"左右"},
+  {c:"交",zy:"ㄐㄧㄠ",book:5,lesson:"5-09",parts:["交"],semantic:"交",meaning:"交朋友",struct:"獨體"},
+  {c:"繼",zy:"ㄐㄧˋ",book:5,lesson:"5-09",parts:["糸","㡭"],semantic:"糸",phonetic:"㡭",meaning:"繼續",struct:"左右"},
+  {c:"捲",zy:"ㄐㄩㄢˇ",book:5,lesson:"5-09",parts:["扌","卷"],semantic:"扌",phonetic:"卷",meaning:"捲起",struct:"左右"},
+  {c:"結",zy:"ㄐㄧㄝˊ",book:5,lesson:"5-10",parts:["糸","吉"],semantic:"糸",phonetic:"吉",meaning:"結果",struct:"左右"},
+  {c:"酒",zy:"ㄐㄧㄡˇ",book:5,lesson:"5-10",parts:["酉","水"],semantic:"酉",phonetic:"水",meaning:"酒水",struct:"左右"},
+  {c:"敬",zy:"ㄐㄧㄥˋ",book:5,lesson:"5-10",parts:["攵","苟"],semantic:"攵",phonetic:"苟",meaning:"尊敬",struct:"左右"},
+  {c:"檢",zy:"ㄐㄧㄢˇ",book:5,lesson:"5-11",parts:["木","僉"],semantic:"木",phonetic:"僉",meaning:"檢查",struct:"左右"},
+  {c:"擠",zy:"ㄐㄧˇ",book:5,lesson:"5-12",parts:["扌","齊"],semantic:"扌",phonetic:"齊",meaning:"擠壓",struct:"左右"},
+  {c:"群",zy:"ㄑㄩㄣˊ",book:5,lesson:"5-04",parts:["羊","君"],semantic:"羊",phonetic:"君",meaning:"群體",struct:"左右"},
+  {c:"窮",zy:"ㄑㄩㄥˊ",book:5,lesson:"5-04",parts:["穴","躬"],semantic:"穴",phonetic:"躬",meaning:"貧窮",struct:"上下"},
+  {c:"且",zy:"ㄑㄧㄝˇ",book:5,lesson:"5-05",parts:["且"],semantic:"且",meaning:"而且",struct:"獨體"},
+  {c:"器",zy:"ㄑㄧˋ",book:5,lesson:"5-06",parts:["口","犬"],semantic:"口",phonetic:"犬",meaning:"器具",struct:"上下"},
+  {c:"淺",zy:"ㄑㄧㄢˇ",book:5,lesson:"5-09",parts:["氵","戔"],semantic:"氵",phonetic:"戔",meaning:"淺水",struct:"左右"},
+  {c:"休",zy:"ㄒㄧㄡ",book:5,lesson:"5-02",parts:["亻","木"],semantic:"亻",phonetic:"木",meaning:"休息",struct:"左右"},
+  {c:"醒",zy:"ㄒㄧㄥˇ",book:5,lesson:"5-02",parts:["酉","星"],semantic:"酉",phonetic:"星",meaning:"醒來",struct:"左右"},
+  {c:"效",zy:"ㄒㄧㄠˋ",book:5,lesson:"5-05",parts:["攵","交"],semantic:"攵",phonetic:"交",meaning:"效果",struct:"左右"},
+  {c:"序",zy:"ㄒㄩˋ",book:5,lesson:"5-05",parts:["广","予"],semantic:"广",phonetic:"予",meaning:"順序",struct:"半包圍"},
+  {c:"箱",zy:"ㄒㄧㄤ",book:5,lesson:"5-05",parts:["⺮","相"],semantic:"⺮",phonetic:"相",meaning:"箱子",struct:"上下"},
+  {c:"削",zy:"ㄒㄩㄝ",book:5,lesson:"5-06",parts:["刀","肖"],semantic:"刀",phonetic:"肖",meaning:"削皮",struct:"左右"},
+  {c:"鹹",zy:"ㄒㄧㄢˊ",book:5,lesson:"5-07",parts:["鹵","咸"],semantic:"鹵",phonetic:"咸",meaning:"鹹味",struct:"左右"},
+  {c:"吸",zy:"ㄒㄧ",book:5,lesson:"5-07",parts:["口","及"],semantic:"口",phonetic:"及",meaning:"吸收",struct:"左右"},
+  {c:"欣",zy:"ㄒㄧㄣ",book:5,lesson:"5-07",parts:["欠","斤"],semantic:"欠",phonetic:"斤",meaning:"欣賞",struct:"左右"},
+  {c:"續",zy:"ㄒㄩˋ",book:5,lesson:"5-09",parts:["糸","賣"],semantic:"糸",phonetic:"賣",meaning:"繼續",struct:"左右"},
+  {c:"習",zy:"ㄒㄧˊ",book:5,lesson:"5-10",parts:["羽","白"],semantic:"羽",phonetic:"白",meaning:"學習",struct:"上下"},
+  {c:"惜",zy:"ㄒㄧ",book:5,lesson:"5-10",parts:["忄","昔"],semantic:"忄",phonetic:"昔",meaning:"珍惜",struct:"左右"},
+  {c:"息",zy:"ㄒㄧ",book:5,lesson:"5-11",parts:["心","自"],semantic:"心",phonetic:"自",meaning:"休息",struct:"上下"},
+  {c:"修",zy:"ㄒㄧㄡ",book:5,lesson:"5-11",parts:["亻","攸"],semantic:"亻",phonetic:"攸",meaning:"修理",struct:"左右"},
+  {c:"幸",zy:"ㄒㄧㄥˋ",book:5,lesson:"5-11",parts:["土","夭"],semantic:"土",phonetic:"夭",meaning:"幸福",struct:"上下"},
+  {c:"週",zy:"ㄓㄡ",book:5,lesson:"5-02",parts:["辶","周"],semantic:"辶",phonetic:"周",meaning:"一週",struct:"半包圍"},
+  {c:"準",zy:"ㄓㄨㄣˇ",book:5,lesson:"5-03",parts:["水","隹"],semantic:"水",phonetic:"隹",meaning:"準備",struct:"左右"},
+  {c:"製",zy:"ㄓˋ",book:5,lesson:"5-06",parts:["衣","制"],semantic:"衣",phonetic:"制",meaning:"製作",struct:"上下"},
+  {c:"治",zy:"ㄓˋ",book:5,lesson:"5-06",parts:["氵","台"],semantic:"氵",phonetic:"台",meaning:"治療",struct:"左右"},
+  {c:"枝",zy:"ㄓ",book:5,lesson:"5-06",parts:["木","支"],semantic:"木",phonetic:"支",meaning:"樹枝",struct:"左右"},
+  {c:"志",zy:"ㄓˋ",book:5,lesson:"5-08",parts:["心","士"],semantic:"心",phonetic:"士",meaning:"志向",struct:"上下"},
+  {c:"乘",zy:"ㄔㄥˊ",book:5,lesson:"5-07",parts:["乘"],semantic:"乘",meaning:"乘坐",struct:"獨體"},
+  {c:"除",zy:"ㄔㄨˊ",book:5,lesson:"5-11",parts:["阝","余"],semantic:"阝",phonetic:"余",meaning:"除了",struct:"左右"},
+  {c:"廠",zy:"ㄔㄤˇ",book:5,lesson:"5-11",parts:["广","敞"],semantic:"广",phonetic:"敞",meaning:"工廠",struct:"半包圍"},
+  {c:"查",zy:"ㄔㄚˊ",book:5,lesson:"5-11",parts:["木","且"],semantic:"木",phonetic:"且",meaning:"查詢",struct:"上下"},
+  {c:"窗",zy:"ㄔㄨㄤ",book:5,lesson:"5-12",parts:["穴","囪"],semantic:"穴",phonetic:"囪",meaning:"窗戶",struct:"上下"},
+  {c:"實",zy:"ㄕˊ",book:5,lesson:"5-01",parts:["宀","貫"],semantic:"宀",phonetic:"貫",meaning:"真實",struct:"上下"},
+  {c:"傷",zy:"ㄕㄤ",book:5,lesson:"5-01",parts:["亻","傷"],semantic:"亻",phonetic:"傷",meaning:"受傷",struct:"左右"},
+  {c:"省",zy:"ㄕㄥˇ",book:5,lesson:"5-04",parts:["目","少"],semantic:"目",phonetic:"少",meaning:"省錢",struct:"上下"},
+  {c:"商",zy:"ㄕㄤ",book:5,lesson:"5-04",parts:["口","商"],semantic:"口",phonetic:"商",meaning:"商量",struct:"上下"},
+  {c:"使",zy:"ㄕˇ",book:5,lesson:"5-05",parts:["亻","吏"],semantic:"亻",phonetic:"吏",meaning:"使用",struct:"左右"},
+  {c:"睡",zy:"ㄕㄨㄟˋ",book:5,lesson:"5-05",parts:["目","垂"],semantic:"目",phonetic:"垂",meaning:"睡覺",struct:"左右"},
+  {c:"深",zy:"ㄕㄣ",book:5,lesson:"5-07",parts:["氵","探"],semantic:"氵",phonetic:"探",meaning:"深度",struct:"左右"},
+  {c:"賞",zy:"ㄕㄤˇ",book:5,lesson:"5-07",parts:["貝","尚"],semantic:"貝",phonetic:"尚",meaning:"欣賞",struct:"上下"},
+  {c:"束",zy:"ㄕㄨˋ",book:5,lesson:"5-10",parts:["木","口"],semantic:"木",phonetic:"口",meaning:"束縛",struct:"上下"},
+  {c:"剩",zy:"ㄕㄥˋ",book:5,lesson:"5-12",parts:["刀","乘"],semantic:"刀",phonetic:"乘",meaning:"剩餘",struct:"左右"},
+  {c:"叔",zy:"ㄕㄨ",book:5,lesson:"5-12",parts:["又","尗"],semantic:"又",phonetic:"尗",meaning:"叔叔",struct:"左右"},
+  {c:"業",zy:"ㄧㄝˋ",book:5,lesson:"5-02",parts:["木"],semantic:"木",meaning:"職業",struct:"上下"},
+  {c:"因",zy:"ㄧㄣ",book:5,lesson:"5-03",parts:["囗","大"],semantic:"囗",phonetic:"大",meaning:"因為",struct:"全包圍"},
+  {c:"野",zy:"ㄧㄝˇ",book:5,lesson:"5-07",parts:["里","予"],semantic:"里",phonetic:"予",meaning:"野外",struct:"左右"},
+  {c:"應",zy:"ㄧㄥ",book:5,lesson:"5-08",parts:["心","雁"],semantic:"心",phonetic:"雁",meaning:"應該",struct:"上下"},
+  {c:"沿",zy:"ㄧㄢˊ",book:5,lesson:"5-09",parts:["氵","㕣"],semantic:"氵",phonetic:"㕣",meaning:"沿著",struct:"左右"},
+  {c:"煙",zy:"ㄧㄢ",book:5,lesson:"5-11",parts:["火","因"],semantic:"火",phonetic:"因",meaning:"煙霧",struct:"左右"},
+  {c:"嬰",zy:"ㄧㄥ",book:5,lesson:"5-12",parts:["女","嬰"],semantic:"女",phonetic:"嬰",meaning:"嬰兒",struct:"上下"},
+  {c:"壓",zy:"ㄧㄚ",book:5,lesson:"5-12",parts:["土","厭"],semantic:"土",phonetic:"厭",meaning:"壓力",struct:"上下"},
+  {c:"午",zy:"ㄨˇ",book:5,lesson:"5-02",parts:["午"],semantic:"午",meaning:"中午",struct:"獨體"},
+  {c:"文",zy:"ㄨㄣˊ",book:5,lesson:"5-03",parts:["文"],semantic:"文",meaning:"文字",struct:"獨體"},
+  {c:"舞",zy:"ㄨˇ",book:5,lesson:"5-10",parts:["舛","無"],semantic:"舛",phonetic:"無",meaning:"舞蹈",struct:"上下"},
+  {c:"娃",zy:"ㄨㄚ",book:5,lesson:"5-12",parts:["女","圭"],semantic:"女",phonetic:"圭",meaning:"娃娃",struct:"左右"},
+  {c:"握",zy:"ㄨㄛˋ",book:5,lesson:"5-12",parts:["扌","屋"],semantic:"扌",phonetic:"屋",meaning:"握手",struct:"左右"},
+  {c:"永",zy:"ㄩㄥˇ",book:5,lesson:"5-01",parts:["水"],semantic:"水",meaning:"永遠",struct:"獨體"},
+  // ── 第6冊 ──
+  {c:"拔",zy:"ㄅㄚˊ",book:6,lesson:"6-01",parts:["扌","犮"],semantic:"扌",phonetic:"犮",meaning:"拔草",struct:"左右"},
+  {c:"壁",zy:"ㄅㄧˋ",book:6,lesson:"6-01",parts:["土","辟"],semantic:"土",phonetic:"辟",meaning:"牆壁",struct:"上下"},
+  {c:"病",zy:"ㄅㄧㄥˋ",book:6,lesson:"6-03",parts:["疒","丙"],semantic:"疒",phonetic:"丙",meaning:"生病",struct:"半包圍"},
+  {c:"倍",zy:"ㄅㄟˋ",book:6,lesson:"6-08",parts:["亻","咅"],semantic:"亻",phonetic:"咅",meaning:"加倍",struct:"左右"},
+  {c:"扮",zy:"ㄅㄢˋ",book:6,lesson:"6-08",parts:["扌","分"],semantic:"扌",phonetic:"分",meaning:"扮演",struct:"左右"},
+  {c:"逼",zy:"ㄅㄧ",book:6,lesson:"6-11",parts:["辶","畐"],semantic:"辶",phonetic:"畐",meaning:"逼迫",struct:"半包圍"},
+  {c:"布",zy:"ㄅㄨˋ",book:6,lesson:"6-11",parts:["巾","父"],semantic:"巾",phonetic:"父",meaning:"布料",struct:"上下"},
+  {c:"兵",zy:"ㄅㄧㄥ",book:6,lesson:"6-12",parts:["斤","八"],semantic:"斤",phonetic:"八",meaning:"士兵",struct:"上下"},
+  {c:"騙",zy:"ㄆㄧㄢˋ",book:6,lesson:"6-07",parts:["馬","扁"],semantic:"馬",phonetic:"扁",meaning:"欺騙",struct:"左右"},
+  {c:"潑",zy:"ㄆㄛ",book:6,lesson:"6-08",parts:["氵","發"],semantic:"氵",phonetic:"發",meaning:"潑水",struct:"左右"},
+  {c:"牌",zy:"ㄆㄞˊ",book:6,lesson:"6-12",parts:["牌"],semantic:"牌",meaning:"牌子",struct:"左右"},
+  {c:"脾",zy:"ㄆㄧˊ",book:6,lesson:"6-12",parts:["月","卑"],semantic:"月",phonetic:"卑",meaning:"脾氣",struct:"左右"},
+  {c:"祕",zy:"ㄇㄧˋ",book:6,lesson:"6-02",parts:["礻","必"],semantic:"礻",phonetic:"必",meaning:"祕密",struct:"左右"},
+  {c:"埋",zy:"ㄇㄞˊ",book:6,lesson:"6-02",parts:["土","里"],semantic:"土",phonetic:"里",meaning:"埋藏",struct:"左右"},
+  {c:"模",zy:"ㄇㄛˊ",book:6,lesson:"6-02",parts:["木","莫"],semantic:"木",phonetic:"莫",meaning:"模型",struct:"左右"},
+  {c:"媚",zy:"ㄇㄟˋ",book:6,lesson:"6-04",parts:["女","眉"],semantic:"女",phonetic:"眉",meaning:"嫵媚",struct:"左右"},
+  {c:"茫",zy:"ㄇㄤˊ",book:6,lesson:"6-04",parts:["氵","亡"],semantic:"氵",phonetic:"亡",meaning:"茫然",struct:"左右"},
+  {c:"暮",zy:"ㄇㄨˋ",book:6,lesson:"6-04",parts:["日","莫"],semantic:"日",phonetic:"莫",meaning:"暮色",struct:"上下"},
+  {c:"目",zy:"ㄇㄨˋ",book:6,lesson:"6-06",parts:["目"],semantic:"目",meaning:"眼目",struct:"獨體"},
+  {c:"密",zy:"ㄇㄧˋ",book:6,lesson:"6-06",parts:["宀","必"],semantic:"宀",phonetic:"必",meaning:"密碼",struct:"上下"},
+  {c:"某",zy:"ㄇㄡˇ",book:6,lesson:"6-08",parts:["木","甘"],semantic:"木",phonetic:"甘",meaning:"某人",struct:"上下"},
+  {c:"免",zy:"ㄇㄧㄢˇ",book:6,lesson:"6-09",parts:["儿"],semantic:"儿",meaning:"免除",struct:"獨體"},
+  {c:"帽",zy:"ㄇㄠˋ",book:6,lesson:"6-10",parts:["巾","冒"],semantic:"巾",phonetic:"冒",meaning:"帽子",struct:"左右"},
+  {c:"夢",zy:"ㄇㄥˋ",book:6,lesson:"6-12",parts:["夕","夢"],semantic:"夕",phonetic:"夢",meaning:"夢境",struct:"上下"},
+  {c:"父",zy:"ㄈㄨˋ",book:6,lesson:"6-01",parts:["父"],semantic:"父",meaning:"父親",struct:"獨體"},
+  {c:"奮",zy:"ㄈㄣˋ",book:6,lesson:"6-02",parts:["大","奞"],semantic:"大",phonetic:"奞",meaning:"奮鬥",struct:"上下"},
+  {c:"範",zy:"ㄈㄢˋ",book:6,lesson:"6-02",parts:["竹","氾"],semantic:"竹",phonetic:"氾",meaning:"範圍",struct:"上下"},
+  {c:"訪",zy:"ㄈㄤˇ",book:6,lesson:"6-06",parts:["言","方"],semantic:"言",phonetic:"方",meaning:"訪問",struct:"左右"},
+  {c:"封",zy:"ㄈㄥ",book:6,lesson:"6-07",parts:["土","寸"],semantic:"土",phonetic:"寸",meaning:"封信",struct:"左右"},
+  {c:"幅",zy:"ㄈㄨˊ",book:6,lesson:"6-10",parts:["巾","畐"],semantic:"巾",phonetic:"畐",meaning:"幅度",struct:"左右"},
+  {c:"檔",zy:"ㄉㄤˋ",book:6,lesson:"6-02",parts:["木","當"],semantic:"木",phonetic:"當",meaning:"檔案",struct:"左右"},
+  {c:"端",zy:"ㄉㄨㄢ",book:6,lesson:"6-09",parts:["立","耑"],semantic:"立",phonetic:"耑",meaning:"端正",struct:"左右"},
+  {c:"瞪",zy:"ㄉㄥˋ",book:6,lesson:"6-10",parts:["目","登"],semantic:"目",phonetic:"登",meaning:"瞪眼",struct:"左右"},
+  {c:"呆",zy:"ㄉㄞ",book:6,lesson:"6-10",parts:["木","口"],semantic:"木",phonetic:"口",meaning:"發呆",struct:"上下"},
+  {c:"旦",zy:"ㄉㄢˋ",book:6,lesson:"6-11",parts:["日","一"],semantic:"日",phonetic:"一",meaning:"元旦",struct:"上下"},
+  {c:"跌",zy:"ㄉㄧㄝ",book:6,lesson:"6-12",parts:["足","失"],semantic:"足",phonetic:"失",meaning:"跌倒",struct:"左右"},
+  {c:"疼",zy:"ㄊㄥˊ",book:6,lesson:"6-03",parts:["疒","冬"],semantic:"疒",phonetic:"冬",meaning:"疼痛",struct:"半包圍"},
+  {c:"痛",zy:"ㄊㄨㄥˋ",book:6,lesson:"6-03",parts:["疒","甬"],semantic:"疒",phonetic:"甬",meaning:"痛苦",struct:"半包圍"},
+  {c:"泰",zy:"ㄊㄞˋ",book:6,lesson:"6-04",parts:["水","大"],semantic:"水",phonetic:"大",meaning:"泰然",struct:"上下"},
+  {c:"嘆",zy:"ㄊㄢˋ",book:6,lesson:"6-05",parts:["口","歎"],semantic:"口",phonetic:"歎",meaning:"嘆氣",struct:"左右"},
+  {c:"貪",zy:"ㄊㄢ",book:6,lesson:"6-07",parts:["貝","今"],semantic:"貝",phonetic:"今",meaning:"貪心",struct:"上下"},
+  {c:"談",zy:"ㄊㄢˊ",book:6,lesson:"6-08",parts:["言","炎"],semantic:"言",phonetic:"炎",meaning:"談話",struct:"左右"},
+  {c:"抬",zy:"ㄊㄞˊ",book:6,lesson:"6-08",parts:["扌","台"],semantic:"扌",phonetic:"台",meaning:"抬頭",struct:"左右"},
+  {c:"湯",zy:"ㄊㄤ",book:6,lesson:"6-09",parts:["氵","昜"],semantic:"氵",phonetic:"昜",meaning:"湯汁",struct:"左右"},
+  {c:"套",zy:"ㄊㄠˋ",book:6,lesson:"6-09",parts:["大","長"],semantic:"大",phonetic:"長",meaning:"套上",struct:"上下"},
+  {c:"圖",zy:"ㄊㄨˊ",book:6,lesson:"6-10",parts:["囗","啚"],semantic:"囗",phonetic:"啚",meaning:"圖畫",struct:"全包圍"},
+  {c:"妳",zy:"ㄋㄧˇ",book:6,lesson:"6-04",parts:["女","爾"],semantic:"女",phonetic:"爾",meaning:"妳好",struct:"左右"},
+  {c:"濃",zy:"ㄋㄨㄥˊ",book:6,lesson:"6-06",parts:["氵","農"],semantic:"氵",phonetic:"農",meaning:"濃郁",struct:"左右"},
+  {c:"練",zy:"ㄌㄧㄢˋ",book:6,lesson:"6-01",parts:["糸","柬"],semantic:"糸",phonetic:"柬",meaning:"練習",struct:"左右"},
+  {c:"牢",zy:"ㄌㄠˊ",book:6,lesson:"6-01",parts:["宀","牛"],semantic:"宀",phonetic:"牛",meaning:"牢固",struct:"上下"},
+  {c:"龍",zy:"ㄌㄨㄥˊ",book:6,lesson:"6-05",parts:["龍"],semantic:"龍",meaning:"龍虎",struct:"獨體"},
+  {c:"厲",zy:"ㄌㄧˋ",book:6,lesson:"6-07",parts:["厂","萬"],semantic:"厂",phonetic:"萬",meaning:"厲害",struct:"半包圍"},
+  {c:"垃",zy:"ㄌㄚ",book:6,lesson:"6-09",parts:["土","立"],semantic:"土",phonetic:"立",meaning:"垃圾",struct:"左右"},
+  {c:"朗",zy:"ㄌㄤˇ",book:6,lesson:"6-11",parts:["月","良"],semantic:"月",phonetic:"良",meaning:"朗讀",struct:"左右"},
+  {c:"聊",zy:"ㄌㄧㄠˊ",book:6,lesson:"6-12",parts:["耳","卯"],semantic:"耳",phonetic:"卯",meaning:"聊天",struct:"左右"},
+  {c:"令",zy:"ㄌㄧㄥˋ",book:6,lesson:"6-12",parts:["人","口"],semantic:"人",phonetic:"口",meaning:"命令",struct:"上下"},
+  {c:"管",zy:"ㄍㄨㄢˇ",book:6,lesson:"6-02",parts:["⺮","官"],semantic:"⺮",phonetic:"官",meaning:"管理",struct:"上下"},
+  {c:"感",zy:"ㄍㄢˇ",book:6,lesson:"6-02",parts:["心","咸"],semantic:"心",phonetic:"咸",meaning:"感謝",struct:"上下"},
+  {c:"骨",zy:"ㄍㄨˇ",book:6,lesson:"6-03",parts:["骨"],semantic:"骨",meaning:"骨頭",struct:"上下"},
+  {c:"廣",zy:"ㄍㄨㄤˇ",book:6,lesson:"6-04",parts:["广","黃"],semantic:"广",phonetic:"黃",meaning:"廣大",struct:"半包圍"},
+  {c:"乾",zy:"ㄍㄢ",book:6,lesson:"6-05",parts:["乙","倝"],semantic:"乙",phonetic:"倝",meaning:"乾燥",struct:"獨體"},
+  {c:"慣",zy:"ㄍㄨㄢˋ",book:6,lesson:"6-09",parts:["忄","貫"],semantic:"忄",phonetic:"貫",meaning:"習慣",struct:"左右"},
+  {c:"糕",zy:"ㄍㄠ",book:6,lesson:"6-12",parts:["米","羔"],semantic:"米",phonetic:"羔",meaning:"蛋糕",struct:"左右"},
+  {c:"肯",zy:"ㄎㄥˇ",book:6,lesson:"6-01",parts:["肉","止"],semantic:"肉",phonetic:"止",meaning:"肯定",struct:"上下"},
+  {c:"苦",zy:"ㄎㄨˇ",book:6,lesson:"6-02",parts:["艹","古"],semantic:"艹",phonetic:"古",meaning:"苦難",struct:"上下"},
+  {c:"克",zy:"ㄎㄜˋ",book:6,lesson:"6-03",parts:["儿","古"],semantic:"儿",phonetic:"古",meaning:"克服",struct:"上下"},
+  {c:"康",zy:"ㄎㄤ",book:6,lesson:"6-07",parts:["广","庚"],semantic:"广",phonetic:"庚",meaning:"健康",struct:"半包圍"},
+  {c:"筷",zy:"ㄎㄨㄞˋ",book:6,lesson:"6-09",parts:["⺮","快"],semantic:"⺮",phonetic:"快",meaning:"筷子",struct:"上下"},
+  {c:"困",zy:"ㄎㄨㄣˋ",book:6,lesson:"6-11",parts:["囗","木"],semantic:"囗",phonetic:"木",meaning:"困難",struct:"全包圍"},
+  {c:"橫",zy:"ㄏㄥˊ",book:6,lesson:"6-02",parts:["木","黃"],semantic:"木",phonetic:"黃",meaning:"橫線",struct:"左右"},
+  {c:"環",zy:"ㄏㄨㄢˊ",book:6,lesson:"6-03",parts:["王","睘"],semantic:"王",phonetic:"睘",meaning:"環境",struct:"左右"},
+  {c:"懷",zy:"ㄏㄨㄞˊ",book:6,lesson:"6-06",parts:["忄","褱"],semantic:"忄",phonetic:"褱",meaning:"懷念",struct:"左右"},
+  {c:"灰",zy:"ㄏㄨㄟ",book:6,lesson:"6-06",parts:["灰"],semantic:"灰",meaning:"灰色",struct:"獨體"},
+  {c:"惑",zy:"ㄏㄨㄛˋ",book:6,lesson:"6-07",parts:["心","或"],semantic:"心",phonetic:"或",meaning:"迷惑",struct:"上下"},
+  {c:"護",zy:"ㄏㄨˋ",book:6,lesson:"6-08",parts:["言","蒦"],semantic:"言",phonetic:"蒦",meaning:"保護",struct:"左右"},
+  {c:"或",zy:"ㄏㄨㄛˋ",book:6,lesson:"6-08",parts:["或"],semantic:"或",meaning:"或是",struct:"獨體"},
+  {c:"化",zy:"ㄏㄨㄚˋ",book:6,lesson:"6-09",parts:["亻","匕"],semantic:"亻",phonetic:"匕",meaning:"變化",struct:"左右"},
+  {c:"揮",zy:"ㄏㄨㄟ",book:6,lesson:"6-10",parts:["扌","軍"],semantic:"扌",phonetic:"軍",meaning:"揮手",struct:"左右"},
+  {c:"幻",zy:"ㄏㄨㄢˋ",book:6,lesson:"6-12",parts:["幺","刀"],semantic:"幺",phonetic:"刀",meaning:"幻想",struct:"左右"},
+  {c:"后",zy:"ㄏㄡˋ",book:6,lesson:"6-12",parts:["口","司"],semantic:"口",phonetic:"司",meaning:"皇后",struct:"上下"},
+  {c:"究",zy:"ㄐㄧㄡˋ",book:6,lesson:"6-01",parts:["穴","九"],semantic:"穴",phonetic:"九",meaning:"研究",struct:"上下"},
+  {c:"即",zy:"ㄐㄧˊ",book:6,lesson:"6-01",parts:["即"],semantic:"即",meaning:"即使",struct:"左右"},
+  {c:"勁",zy:"ㄐㄧㄥˋ",book:6,lesson:"6-01",parts:["力","巠"],semantic:"力",phonetic:"巠",meaning:"勁道",struct:"左右"},
+  {c:"夾",zy:"ㄐㄧㄚ",book:6,lesson:"6-03",parts:["大"],semantic:"大",meaning:"夾子",struct:"上下"},
+  {c:"金",zy:"ㄐㄧㄣ",book:6,lesson:"6-04",parts:["金"],semantic:"金",meaning:"黃金",struct:"獨體"},
+  {c:"境",zy:"ㄐㄧㄥˋ",book:6,lesson:"6-06",parts:["土","竟"],semantic:"土",phonetic:"竟",meaning:"環境",struct:"左右"},
+  {c:"漿",zy:"ㄐㄧㄤ",book:6,lesson:"6-06",parts:["水","將"],semantic:"水",phonetic:"將",meaning:"漿糊",struct:"上下"},
+  {c:"驚",zy:"ㄐㄧㄥ",book:6,lesson:"6-06",parts:["馬","敬"],semantic:"馬",phonetic:"敬",meaning:"驚嚇",struct:"左右"},
+  {c:"集",zy:"ㄐㄧˊ",book:6,lesson:"6-06",parts:["隹","木"],semantic:"隹",phonetic:"木",meaning:"集合",struct:"上下"},
+  {c:"健",zy:"ㄐㄧㄢˋ",book:6,lesson:"6-07",parts:["亻","建"],semantic:"亻",phonetic:"建",meaning:"健康",struct:"左右"},
+  {c:"疾",zy:"ㄐㄧˊ",book:6,lesson:"6-08",parts:["疒","矢"],semantic:"疒",phonetic:"矢",meaning:"疾病",struct:"半包圍"},
+  {c:"較",zy:"ㄐㄧㄠˋ",book:6,lesson:"6-09",parts:["車","交"],semantic:"車",phonetic:"交",meaning:"比較",struct:"左右"},
+  {c:"舉",zy:"ㄐㄩˇ",book:6,lesson:"6-09",parts:["手","與"],semantic:"手",phonetic:"與",meaning:"舉起",struct:"上下"},
+  {c:"際",zy:"ㄐㄧˋ",book:6,lesson:"6-10",parts:["阝","祭"],semantic:"阝",phonetic:"祭",meaning:"國際",struct:"左右"},
+  {c:"既",zy:"ㄐㄧˋ",book:6,lesson:"6-10",parts:["旡","皀"],semantic:"旡",phonetic:"皀",meaning:"既然",struct:"左右"},
+  {c:"牆",zy:"ㄑㄧㄤˊ",book:6,lesson:"6-01",parts:["土","嗇"],semantic:"土",phonetic:"嗇",meaning:"牆壁",struct:"左右"},
+  {c:"琴",zy:"ㄑㄧㄣˊ",book:6,lesson:"6-03",parts:["王","今"],semantic:"王",phonetic:"今",meaning:"鋼琴",struct:"上下"},
+  {c:"敲",zy:"ㄑㄧㄠ",book:6,lesson:"6-03",parts:["攵","高"],semantic:"攵",phonetic:"高",meaning:"敲打",struct:"左右"},
+  {c:"丘",zy:"ㄑㄧㄡ",book:6,lesson:"6-06",parts:["丘"],semantic:"丘",meaning:"山丘",struct:"獨體"},
+  {c:"取",zy:"ㄑㄩˇ",book:6,lesson:"6-09",parts:["又","耳"],semantic:"又",phonetic:"耳",meaning:"取得",struct:"左右"},
+  {c:"瞧",zy:"ㄑㄧㄠˊ",book:6,lesson:"6-10",parts:["目","焦"],semantic:"目",phonetic:"焦",meaning:"瞧見",struct:"左右"},
+  {c:"確",zy:"ㄑㄩㄝˋ",book:6,lesson:"6-02",parts:["石","隺"],semantic:"石",phonetic:"隺",meaning:"確定",struct:"左右"},
+  {c:"嚇",zy:"ㄒㄧㄚˋ",book:6,lesson:"6-01",parts:["口","赫"],semantic:"口",phonetic:"赫",meaning:"嚇人",struct:"左右"},
+  {c:"祥",zy:"ㄒㄧㄤˊ",book:6,lesson:"6-04",parts:["礻","羊"],semantic:"礻",phonetic:"羊",meaning:"吉祥",struct:"左右"},
+  {c:"鄉",zy:"ㄒㄧㄤ",book:6,lesson:"6-05",parts:["邑"],semantic:"邑",meaning:"家鄉",struct:"左右"},
+  {c:"象",zy:"ㄒㄧㄤˋ",book:6,lesson:"6-06",parts:["象"],semantic:"象",meaning:"大象",struct:"獨體"},
+  {c:"許",zy:"ㄒㄩˇ",book:6,lesson:"6-06",parts:["言","午"],semantic:"言",phonetic:"午",meaning:"許多",struct:"左右"},
+  {c:"徐",zy:"ㄒㄩˊ",book:6,lesson:"6-08",parts:["彳","余"],semantic:"彳",phonetic:"余",meaning:"徐徐",struct:"左右"},
+  {c:"胸",zy:"ㄒㄩㄥ",book:6,lesson:"6-08",parts:["月","匈"],semantic:"月",phonetic:"匈",meaning:"胸口",struct:"左右"},
+  {c:"型",zy:"ㄒㄧㄥˊ",book:6,lesson:"6-08",parts:["土","刑"],semantic:"土",phonetic:"刑",meaning:"類型",struct:"上下"},
+  {c:"肖",zy:"ㄒㄧㄠˋ",book:6,lesson:"6-11",parts:["肉","小"],semantic:"肉",phonetic:"小",meaning:"相肖",struct:"上下"},
+  {c:"相",zy:"ㄒㄧㄤ",book:6,lesson:"6-11",parts:["木","目"],semantic:"木",phonetic:"目",meaning:"相互",struct:"左右"},
+  {c:"夏",zy:"ㄒㄧㄚˋ",book:6,lesson:"6-12",parts:["夂","頁"],semantic:"夂",phonetic:"頁",meaning:"夏天",struct:"上下"},
+  {c:"專",zy:"ㄓㄨㄢ",book:6,lesson:"6-01",parts:["寸"],semantic:"寸",meaning:"專注",struct:"上下"},
+  {c:"戰",zy:"ㄓㄢˋ",book:6,lesson:"6-03",parts:["戈","單"],semantic:"戈",phonetic:"單",meaning:"戰鬥",struct:"左右"},
+  {c:"摘",zy:"ㄓㄞ",book:6,lesson:"6-05",parts:["扌","啻"],semantic:"扌",phonetic:"啻",meaning:"摘花",struct:"左右"},
+  {c:"之",zy:"ㄓ",book:6,lesson:"6-06",parts:["之"],semantic:"之",meaning:"之前",struct:"獨體"},
+  {c:"裝",zy:"ㄓㄨㄤ",book:6,lesson:"6-07",parts:["衣","壯"],semantic:"衣",phonetic:"壯",meaning:"裝扮",struct:"上下"},
+  {c:"者",zy:"ㄓㄜˇ",book:6,lesson:"6-08",parts:["耆"],semantic:"耆",meaning:"作者",struct:"上下"},
+  {c:"展",zy:"ㄓㄢˇ",book:6,lesson:"6-08",parts:["尸","㠪"],semantic:"尸",phonetic:"㠪",meaning:"展示",struct:"半包圍"},
+  {c:"秩",zy:"ㄓˋ",book:6,lesson:"6-08",parts:["禾","失"],semantic:"禾",phonetic:"失",meaning:"秩序",struct:"左右"},
+  {c:"煮",zy:"ㄓㄨˇ",book:6,lesson:"6-09",parts:["火","者"],semantic:"火",phonetic:"者",meaning:"煮飯",struct:"上下"},
+  {c:"追",zy:"ㄓㄨㄟ",book:6,lesson:"6-11",parts:["辶","隹"],semantic:"辶",phonetic:"隹",meaning:"追趕",struct:"半包圍"},
+  {c:"差",zy:"ㄔㄚ",book:6,lesson:"6-02",parts:["工","羊"],semantic:"工",phonetic:"羊",meaning:"差別",struct:"上下"},
+  {c:"茶",zy:"ㄔㄚˊ",book:6,lesson:"6-05",parts:["艹","余"],semantic:"艹",phonetic:"余",meaning:"茶水",struct:"上下"},
+  {c:"城",zy:"ㄔㄥˊ",book:6,lesson:"6-05",parts:["土","成"],semantic:"土",phonetic:"成",meaning:"城市",struct:"左右"},
+  {c:"程",zy:"ㄔㄥˊ",book:6,lesson:"6-05",parts:["禾","呈"],semantic:"禾",phonetic:"呈",meaning:"過程",struct:"左右"},
+  {c:"產",zy:"ㄔㄢˇ",book:6,lesson:"6-07",parts:["生","彦"],semantic:"生",phonetic:"彦",meaning:"生產",struct:"上下"},
+  {c:"腸",zy:"ㄔㄤˊ",book:6,lesson:"6-07",parts:["月","昜"],semantic:"月",phonetic:"昜",meaning:"腸子",struct:"左右"},
+  {c:"承",zy:"ㄔㄥˊ",book:6,lesson:"6-07",parts:["手","丞"],semantic:"手",phonetic:"丞",meaning:"承擔",struct:"上下"},
+  {c:"視",zy:"ㄕˋ",book:6,lesson:"6-02",parts:["見","示"],semantic:"見",phonetic:"示",meaning:"視力",struct:"左右"},
+  {c:"示",zy:"ㄕˋ",book:6,lesson:"6-02",parts:["示"],semantic:"示",meaning:"示範",struct:"獨體"},
+  {c:"雙",zy:"ㄕㄨㄤ",book:6,lesson:"6-03",parts:["隹","又"],semantic:"隹",phonetic:"又",meaning:"雙手",struct:"上下"},
+  {c:"市",zy:"ㄕˋ",book:6,lesson:"6-04",parts:["巾","之"],semantic:"巾",phonetic:"之",meaning:"市場",struct:"上下"},
+  {c:"晒",zy:"ㄕㄞˋ",book:6,lesson:"6-05",parts:["日","西"],semantic:"日",phonetic:"西",meaning:"曬太陽",struct:"左右"},
+  {c:"適",zy:"ㄕˋ",book:6,lesson:"6-07",parts:["辶","啻"],semantic:"辶",phonetic:"啻",meaning:"適合",struct:"半包圍"},
+  {c:"蛇",zy:"ㄕㄜˊ",book:6,lesson:"6-10",parts:["虫","它"],semantic:"虫",phonetic:"它",meaning:"蛇類",struct:"左右"},
+  {c:"豎",zy:"ㄕㄨˋ",book:6,lesson:"6-10",parts:["豆","臤"],semantic:"豆",phonetic:"臤",meaning:"豎立",struct:"上下"},
+  {c:"尚",zy:"ㄕㄤˋ",book:6,lesson:"6-11",parts:["小","口"],semantic:"小",phonetic:"口",meaning:"高尚",struct:"上下"},
+  {c:"鼠",zy:"ㄕㄨˇ",book:6,lesson:"6-12",parts:["鼠"],semantic:"鼠",meaning:"老鼠",struct:"獨體"},
+  {c:"仍",zy:"ㄖㄥˊ",book:6,lesson:"6-01",parts:["亻","乃"],semantic:"亻",phonetic:"乃",meaning:"仍然",struct:"左右"},
+  {c:"染",zy:"ㄖㄢˇ",book:6,lesson:"6-04",parts:["木","氿"],semantic:"木",phonetic:"氿",meaning:"染色",struct:"上下"},
+  {c:"擾",zy:"ㄖㄠˇ",book:6,lesson:"6-11",parts:["扌","憂"],semantic:"扌",phonetic:"憂",meaning:"打擾",struct:"左右"},
+  {c:"演",zy:"ㄧㄢˇ",book:6,lesson:"6-03",parts:["氵","寅"],semantic:"氵",phonetic:"寅",meaning:"演出",struct:"左右"},
+  {c:"引",zy:"ㄧㄣˇ",book:6,lesson:"6-03",parts:["弓"],semantic:"弓",meaning:"引導",struct:"左右"},
+  {c:"映",zy:"ㄧㄥˋ",book:6,lesson:"6-04",parts:["日","央"],semantic:"日",phonetic:"央",meaning:"反映",struct:"左右"},
+  {c:"耀",zy:"ㄧㄠˋ",book:6,lesson:"6-04",parts:["羽","翟"],semantic:"羽",phonetic:"翟",meaning:"閃耀",struct:"左右"},
+  {c:"銀",zy:"ㄧㄣˊ",book:6,lesson:"6-04",parts:["金","艮"],semantic:"金",phonetic:"艮",meaning:"銀色",struct:"左右"},
+  {c:"驗",zy:"ㄧㄢˋ",book:6,lesson:"6-05",parts:["馬","僉"],semantic:"馬",phonetic:"僉",meaning:"驗證",struct:"左右"},
+  {c:"疑",zy:"ㄧˊ",book:6,lesson:"6-07",parts:["疋"],semantic:"疋",meaning:"懷疑",struct:"左右"},
+  {c:"益",zy:"ㄧˋ",book:6,lesson:"6-07",parts:["皿","水"],semantic:"皿",phonetic:"水",meaning:"益處",struct:"上下"},
+  {c:"邀",zy:"ㄧㄠ",book:6,lesson:"6-11",parts:["辶","敫"],semantic:"辶",phonetic:"敫",meaning:"邀請",struct:"半包圍"},
+  {c:"央",zy:"ㄧㄤ",book:6,lesson:"6-12",parts:["大"],semantic:"大",meaning:"中央",struct:"上下"},
+  {c:"往",zy:"ㄨㄤˇ",book:6,lesson:"6-01",parts:["彳","王"],semantic:"彳",phonetic:"王",meaning:"前往",struct:"左右"},
+  {c:"微",zy:"ㄨㄟ",book:6,lesson:"6-02",parts:["彳","幾"],semantic:"彳",phonetic:"幾",meaning:"微小",struct:"左右"},
+  {c:"烏",zy:"ㄨ",book:6,lesson:"6-05",parts:["鳥"],semantic:"鳥",meaning:"烏雲",struct:"獨體"},
+  {c:"紋",zy:"ㄨㄣˊ",book:6,lesson:"6-06",parts:["糸","文"],semantic:"糸",phonetic:"文",meaning:"紋路",struct:"左右"},
+  {c:"圍",zy:"ㄨㄟˊ",book:6,lesson:"6-09",parts:["囗","韋"],semantic:"囗",phonetic:"韋",meaning:"包圍",struct:"全包圍"},
+  {c:"無",zy:"ㄨˊ",book:6,lesson:"6-10",parts:["火"],semantic:"火",meaning:"無有",struct:"上下"},
+  {c:"胃",zy:"ㄨㄟˋ",book:6,lesson:"6-10",parts:["肉","田"],semantic:"肉",phonetic:"田",meaning:"胃袋",struct:"上下"},
+  {c:"維",zy:"ㄨㄟˊ",book:6,lesson:"6-11",parts:["糸","隹"],semantic:"糸",phonetic:"隹",meaning:"維持",struct:"左右"},
+  {c:"願",zy:"ㄩㄢˋ",book:6,lesson:"6-01",parts:["心","原"],semantic:"心",phonetic:"原",meaning:"願望",struct:"上下"},
+  {c:"躍",zy:"ㄩㄝˋ",book:6,lesson:"6-04",parts:["足","翟"],semantic:"足",phonetic:"翟",meaning:"跳躍",struct:"左右"},
+  {c:"員",zy:"ㄩㄢˊ",book:6,lesson:"6-10",parts:["貝","口"],semantic:"貝",phonetic:"口",meaning:"員工",struct:"上下"},];
+
+// 去重（同字不同冊取第一筆用於部件索引）
+const ALL_PARTS={};
+CHARS.forEach(ch=>{
+  [ch.semantic,ch.phonetic].filter(Boolean).forEach(p=>{
+    if(!ALL_PARTS[p]) ALL_PARTS[p]=[];
+    if(!ALL_PARTS[p].find(x=>x===ch.c)) ALL_PARTS[p].push(ch.c);
+  });
+});
+
+let activeBooks=new Set([1,2,3,4,5,6]);
+let activeStructs=new Set();
+let selectedComp=null;
+let quizType="part2char";
+let qCorrect=0,qTotal=0,currentQ=null,answered=false;
+
+// ── 字卡瀏覽 ──
+function renderBrowse(){
+  // 冊次按鈕
+  const br=document.getElementById('book-row');
+  br.innerHTML=[1,2,3,4,5,6].map(b=>`<button class="book-btn ${activeBooks.has(b)?'on':''}" onclick="toggleBook(${b},this)">第${b}冊</button>`).join('');
+  // 結構篩選
+  const structs=[...new Set(CHARS.map(c=>c.struct))];
+  const fr=document.getElementById('filter-row');
+  fr.innerHTML='<span class="filter-label">結構：</span>'+structs.map(s=>`<button class="filter-btn ${activeStructs.has(s)?'on':''}" onclick="toggleStruct('${s}',this)">${s}</button>`).join('');
+  filterChars();
+}
+function toggleBook(b,btn){
+  activeBooks.has(b)?activeBooks.delete(b):activeBooks.add(b);
+  btn.classList.toggle('on');filterChars();
+}
+function toggleStruct(s,btn){
+  activeStructs.has(s)?activeStructs.delete(s):activeStructs.add(s);
+  btn.classList.toggle('on');filterChars();
+}
+function filterChars(){
+  const q=document.getElementById('search-input').value.trim();
+  let list=CHARS.filter(c=>activeBooks.has(c.book));
+  if(activeStructs.size) list=list.filter(c=>activeStructs.has(c.struct));
+  if(q) list=list.filter(c=>c.c.includes(q)||c.parts.join('').includes(q)||c.zy.includes(q)||c.meaning.includes(q));
+  // 去重顯示
+  const seen=new Set(); list=list.filter(c=>{if(seen.has(c.c))return false;seen.add(c.c);return true;});
+  const grid=document.getElementById('char-grid');
+  if(!list.length){grid.innerHTML='<div class="empty-state">找不到符合的字</div>';return;}
+  grid.innerHTML=list.map(ch=>`
+    <div class="char-card" id="card-${ch.c}" onclick="flipCard('${ch.c}')">
+      <div class="card-front">
+        <div class="big-char">${ch.c}</div>
+        <div class="char-zyin">${ch.zy}</div>
+        <div class="char-lesson">第${ch.book}冊 ${ch.lesson.split('-')[1]}課</div>
+      </div>
+      <div class="card-back">
+        <div class="back-char">${ch.c}</div>
+        <div class="back-zyin">${ch.zy}</div>
+        <div class="parts-row">
+          ${ch.semantic?`<span class="tag sem">義：${partLabel(ch.semantic)}</span>`:''}
+          ${ch.phonetic?`<span class="tag pho">聲：${partLabel(ch.phonetic)}</span>`:''}
+          <span class="tag str">${ch.struct}</span>
+        </div>
+        <div class="card-meaning">${ch.meaning}</div>
+        <a class="stroke-btn" href="${STROKE_BASE}${encodeURIComponent(ch.c)}" target="_blank"><i class="ti ti-pencil" aria-hidden="true"></i>查筆順</a>
+      </div>
+    </div>`).join('');
+}
+function flipCard(c){document.getElementById('card-'+c).classList.toggle('flipped');}
+
+// ── 部件家族 ──
+function renderComponents(){
+  const sig=Object.entries(ALL_PARTS).filter(([,v])=>v.length>=2).sort((a,b)=>b[1].length-a[1].length);
+  document.getElementById('comp-grid').innerHTML=sig.map(([p,chars])=>`
+    <div class="comp-card ${selectedComp===p?'sel':''}" onclick="selectComp('${p}')">
+      <div class="comp-char">${p}</div>
+      <div class="comp-radical">${RADICAL_MAP[p]&&RADICAL_MAP[p]!==p?'部首：'+RADICAL_MAP[p]:''}</div>
+      <div class="comp-count">${chars.length}個字</div>
+    </div>`).join('');
+}
+function selectComp(p){
+  selectedComp=p;
+  const chars=ALL_PARTS[p]||[];
+  const label=partLabel(p);
+  document.getElementById('comp-detail-area').innerHTML=`
+    <div class="detail-box">
+      <div class="detail-title">「${label}」部件的字族（${chars.length} 個）</div>
+      <div class="family-row">${chars.map(c=>{
+        const info=CHARS.find(x=>x.c===c)||{zy:''};
+        return `<div class="fam-char" onclick="showCharDetail('${c}')"><span class="fam-ch">${c}</span><span class="fam-zy">${info.zy}</span></div>`;
+      }).join('')}</div>
+      <div class="detail-hint">點擊任一字，跳至字卡</div>
+    </div>`;
+  renderComponents();
+}
+function showCharDetail(c){
+  switchTab('browse');
+  document.getElementById('search-input').value=c;
+  filterChars();
+  setTimeout(()=>{const el=document.getElementById('card-'+c);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flipped');}},100);
+}
+
+// ── 測驗 ──
+function setQuizType(t,btn){
+  quizType=t;
+  document.querySelectorAll('.qtype-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  qCorrect=0;qTotal=0;updateScore();nextQuestion();
+}
+function nextQuestion(){
+  answered=false;
+  const pool=CHARS.filter((c,i,a)=>a.findIndex(x=>x.c===c.c)===i);
+  currentQ=pool[Math.floor(Math.random()*pool.length)];
+  let html='';
+  if(quizType==='part2char'){
+    const opts=makeOpts(currentQ.c,pool.map(c=>c.c));
+    html=`<div class="quiz-card">
+      <div class="quiz-q">下列哪個字含有「${partLabel(currentQ.semantic)}」這個部件？</div>
+      <div style="font-size:20px;color:var(--ink2)">義符：${partLabel(currentQ.semantic)}${currentQ.phonetic?' ／ 聲符：'+partLabel(currentQ.phonetic):''}</div>
+    </div>
+    <div class="opts two-col">${opts.map(o=>`<button class="opt-btn" onclick="checkAns('${o}','${currentQ.c}',this)">${o}</button>`).join('')}</div>
+    <button class="next-btn" style="display:none" id="q-next" onclick="nextQuestion()">下一題 →</button>`;
+  } else if(quizType==='char2part'){
+    const allP=[...new Set(pool.flatMap(c=>[c.semantic,c.phonetic]).filter(Boolean))];
+    const correct=currentQ.semantic;
+    const opts=makeOpts(correct,allP);
+    html=`<div class="quiz-card">
+      <div class="quiz-q">這個字的義符（部件）是什麼？</div>
+      <div class="quiz-big">${currentQ.c}</div>
+      <div class="quiz-hint">${currentQ.zy} ／ ${currentQ.struct}結構</div>
+    </div>
+    <div class="opts two-col">${opts.map(o=>`<button class="opt-btn" onclick="checkAns('${o}','${correct}',this)">${partLabel(o)}</button>`).join('')}</div>
+    <button class="next-btn" style="display:none" id="q-next" onclick="nextQuestion()">下一題 →</button>`;
+  } else {
+    const meanings=[...new Set(pool.map(c=>c.meaning))];
+    const opts=makeOpts(currentQ.meaning,meanings);
+    html=`<div class="quiz-card">
+      <div class="quiz-q">這個字的意思是？</div>
+      <div class="quiz-big">${currentQ.c}</div>
+      <div class="quiz-hint">${currentQ.zy}</div>
+    </div>
+    <div class="opts">${opts.map(o=>`<button class="opt-btn" onclick="checkMeaning(this,'${currentQ.meaning.replace(/'/g,"\\'")}')">${o}</button>`).join('')}</div>
+    <button class="next-btn" style="display:none" id="q-next" onclick="nextQuestion()">下一題 →</button>`;
+  }
+  document.getElementById('quiz-content').innerHTML=html;
+  document.getElementById('q-progress').style.width=(qTotal>0?Math.min(Math.round(qCorrect/qTotal*100),100):0)+'%';
+}
+function makeOpts(correct,pool){
+  const others=[...new Set(pool.filter(x=>x&&x!==correct))].sort(()=>Math.random()-.5).slice(0,3);
+  return [correct,...others].sort(()=>Math.random()-.5);
+}
+function checkAns(chosen,correct,btn){
+  if(answered)return;answered=true;qTotal++;
+  if(chosen===correct)qCorrect++;
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;
+    const t=b.textContent;
+    if(t===correct||t===partLabel(correct))b.classList.add('correct');
+    else if(b===btn)b.classList.add('wrong');
+  });
+  updateScore();
+  const n=document.getElementById('q-next');if(n)n.style.display='block';
+}
+function checkMeaning(btn,correct){
+  if(answered)return;answered=true;qTotal++;
+  if(btn.textContent===correct)qCorrect++;
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===correct)b.classList.add('correct');
+    else if(b===btn&&b.textContent!==correct)b.classList.add('wrong');
+  });
+  updateScore();
+  const n=document.getElementById('q-next');if(n)n.style.display='block';
+}
+function updateScore(){
+  document.getElementById('q-correct').textContent=qCorrect;
+  document.getElementById('q-total').textContent=qTotal;
+  document.getElementById('q-pct').textContent=qTotal>0?Math.round(qCorrect/qTotal*100)+'%':'—';
+}
+
+// ── 說明頁統計 ──
+function renderStats(){
+  const total=[...new Set(CHARS.map(c=>c.c))].length;
+  const parts=Object.keys(ALL_PARTS).length;
+  const fam=Object.values(ALL_PARTS).filter(v=>v.length>=2).length;
+  document.getElementById('stat-row').innerHTML=`
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-desc">生字總數</div></div>
+    <div class="stat-card"><div class="stat-num">${parts}</div><div class="stat-desc">部件種類</div></div>
+    <div class="stat-card"><div class="stat-num">${fam}</div><div class="stat-desc">部件家族</div></div>`;
+}
+
+// ── Tab 切換 ──
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['browse','components','quiz','help'][i]===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  if(t==='components') renderComponents();
+  if(t==='quiz') nextQuestion();
+  if(t==='help') renderStats();
+}
+
+// 初始化
+renderBrowse();
+nextQuestion();
+renderStats();
+</script>
+</body>
+</html>
