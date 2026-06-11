@@ -10,31 +10,31 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
+html,body{height:100%;background:#FDF6EE;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
 :root{
-  --ink:#1a1a1a;--ink2:#555;--ink3:#999;
-  --bg:#f7f6f3;--surface:#fff;--surface2:#f0efe9;--surface3:#e8e6df;
-  --border:#e0ddd5;--border2:#ccc9bf;
-  --purple:#534AB7;--purple-light:#EEEDFE;--purple-dark:#3C3489;
-  --teal:#0F6E56;--teal-light:#E1F5EE;--teal-dark:#085041;
-  --amber:#854F0B;--amber-light:#FAEEDA;
-  --coral:#993C1D;--coral-light:#FAECE7;
-  --green:#3B6D11;--green-light:#EAF3DE;
-  --blue:#185FA5;--blue-light:#E6F1FB;
+  --ink:#2C1A0E;--ink2:#6B4226;--ink3:#A07850;
+  --bg:#FDF6EE;--surface:#FFFAF4;--surface2:#F7EFE3;--surface3:#EFE3D0;
+  --border:#E8D5BB;--border2:#D4B896;
+  --accent:#C4622D;--accent-light:#FCEEE6;--accent-dark:#8B3A18;
+  --teal:#5C8A5A;--teal-light:#EAF4E8;--teal-dark:#2F5C2D;
+  --amber:#B07020;--amber-light:#FDF3DC;
+  --coral:#C44A2A;--coral-light:#FDEEE8;
+  --green:#4A7A40;--green-light:#EBF5E8;
+  --blue:#4A6E9A;--blue-light:#EAF0F8;
   --radius:14px;--radius-sm:10px;--radius-xs:8px;
-  --shadow:0 1px 3px rgba(0,0,0,.08);
+  --shadow:0 1px 4px rgba(100,60,20,.10);
 }
 @media(prefers-color-scheme:dark){
   :root{
-    --ink:#f0ede8;--ink2:#b0aa9f;--ink3:#787068;
-    --bg:#1a1917;--surface:#252320;--surface2:#2e2c28;--surface3:#383530;
-    --border:#3a3830;--border2:#4a4840;
-    --purple:#7B72D4;--purple-light:#2a2650;--purple-dark:#AFA9EC;
-    --teal:#2DB88A;--teal-light:#0a2e22;--teal-dark:#9FE1CB;
-    --amber:#EF9F27;--amber-light:#2a1e06;
-    --coral:#F0997B;--coral-light:#2e1208;
-    --green:#97C459;--green-light:#1a2e08;
-    --blue:#85B7EB;--blue-light:#0a1e36;
+    --ink:#F5EAD8;--ink2:#C8A882;--ink3:#8C6E50;
+    --bg:#1E1508;--surface:#271C0C;--surface2:#33240F;--surface3:#3E2E16;
+    --border:#4A3418;--border2:#5C4422;
+    --accent:#E87A48;--accent-light:#3A1E0A;--accent-dark:#F0A880;
+    --teal:#7EB87C;--teal-light:#0E2210;--teal-dark:#B4DDB2;
+    --amber:#DDA040;--amber-light:#261800;
+    --coral:#E87860;--coral-light:#2E0E08;
+    --green:#7EB870;--green-light:#0A1E08;
+    --blue:#7AA0C8;--blue-light:#0A1422;
   }
 }
 
@@ -46,7 +46,7 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
 .tab-bar{display:flex;gap:0;padding:12px 16px 0;flex-shrink:0;border-bottom:1px solid var(--border)}
 .tab{flex:1;padding:10px 4px;border:none;background:none;font-size:14px;color:var(--ink2);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;transition:color .15s;display:flex;align-items:center;justify-content:center;gap:5px}
 .tab i{font-size:16px}
-.tab.active{color:var(--purple);border-bottom:2px solid var(--purple);font-weight:500}
+.tab.active{color:var(--accent);border-bottom:2px solid var(--accent);font-weight:500}
 .content-area{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px}
 .panel{display:none}.panel.active{display:block}
 
@@ -54,23 +54,23 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
 .search-wrap{position:relative;margin-bottom:12px}
 .search-wrap i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--ink3)}
 .search-input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border2);border-radius:var(--radius-sm);font-size:15px;background:var(--surface);color:var(--ink);outline:none}
-.search-input:focus{border-color:var(--purple)}
+.search-input:focus{border-color:var(--accent)}
 .filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
 .filter-label{font-size:12px;color:var(--ink3)}
 .filter-btn{padding:5px 12px;border:1px solid var(--border2);border-radius:20px;background:var(--surface);font-size:12px;cursor:pointer;color:var(--ink2);transition:all .15s;white-space:nowrap}
-.filter-btn.on{background:var(--purple-light);border-color:var(--purple);color:var(--purple-dark)}
+.filter-btn.on{background:var(--accent-light);border-color:var(--accent);color:var(--accent-dark)}
 
 /* 冊次篩選 */
 .book-row{display:flex;gap:6px;margin-bottom:14px}
 .book-btn{flex:1;padding:7px 4px;border:1px solid var(--border2);border-radius:var(--radius-xs);background:var(--surface);font-size:13px;cursor:pointer;color:var(--ink2);text-align:center;transition:all .15s}
-.book-btn.on{background:var(--purple-light);border-color:var(--purple);color:var(--purple-dark);font-weight:500}
+.book-btn.on{background:var(--accent-light);border-color:var(--accent);color:var(--accent-dark);font-weight:500}
 
 /* ── 字卡格子 ── */
 .char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
 @media(min-width:400px){.char-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
 .char-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 8px;cursor:pointer;transition:border-color .15s,transform .08s;user-select:none;-webkit-user-select:none;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .char-card:active{transform:scale(.97)}
-.char-card.flipped{border-color:var(--purple);background:var(--purple-light)}
+.char-card.flipped{border-color:var(--accent);background:var(--accent-light)}
 .card-front,.card-back{width:100%;text-align:center}
 .card-back{display:none}
 .char-card.flipped .card-front{display:none}
@@ -84,7 +84,7 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
 .tag{font-size:10px;padding:2px 6px;border-radius:8px;font-weight:500;white-space:nowrap}
 .tag.sem{background:var(--teal-light);color:var(--teal-dark)}
 .tag.pho{background:var(--amber-light);color:var(--amber)}
-.tag.str{background:var(--purple-light);color:var(--purple-dark)}
+.tag.str{background:var(--accent-light);color:var(--accent-dark)}
 .card-meaning{font-size:10px;color:var(--ink2);line-height:1.4;margin-bottom:5px}
 .stroke-btn{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--blue);background:var(--blue-light);border:none;border-radius:6px;padding:3px 7px;cursor:pointer;text-decoration:none}
 .empty-state{text-align:center;padding:40px 20px;color:var(--ink3);font-size:14px}
@@ -93,16 +93,16 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
 .comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 .comp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 8px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
 .comp-card:active{transform:scale(.97)}
-.comp-card.sel{border-color:var(--purple);background:var(--purple-light)}
+.comp-card.sel{border-color:var(--accent);background:var(--accent-light)}
 .comp-char{font-size:26px;color:var(--ink);margin-bottom:2px}
 .comp-radical{font-size:10px;color:var(--ink3);min-height:14px}
-.comp-count{font-size:11px;color:var(--purple);font-weight:500}
+.comp-count{font-size:11px;color:var(--accent);font-weight:500}
 .detail-box{background:var(--surface2);border-radius:var(--radius);padding:14px;margin-bottom:14px;border:1px solid var(--border)}
 .detail-title{font-size:15px;font-weight:500;color:var(--ink);margin-bottom:10px}
 .family-row{display:flex;flex-wrap:wrap;gap:8px}
 .fam-char{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xs);padding:8px 10px;cursor:pointer;transition:border-color .15s;min-width:48px}
 .fam-char:active{transform:scale(.95)}
-.fam-char:hover{border-color:var(--purple)}
+.fam-char:hover{border-color:var(--accent)}
 .fam-ch{font-size:22px;color:var(--ink)}
 .fam-zy{font-size:10px;color:var(--ink3)}
 .detail-hint{margin-top:10px;font-size:11px;color:var(--ink3)}
@@ -113,7 +113,7 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
 .score-num{font-size:22px;font-weight:600;color:var(--ink)}
 .score-label{font-size:11px;color:var(--ink3);margin-top:1px}
 .progress-bar{height:5px;background:var(--surface3);border-radius:3px;margin-bottom:16px;overflow:hidden}
-.progress-fill{height:100%;background:var(--purple);border-radius:3px;transition:width .4s}
+.progress-fill{height:100%;background:var(--accent);border-radius:3px;transition:width .4s}
 .qtype-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .qtype-btn{padding:7px 12px;border:1px solid var(--border2);border-radius:20px;background:var(--surface);font-size:12px;cursor:pointer;color:var(--ink2);white-space:nowrap}
 .qtype-btn.on{background:var(--teal-light);border-color:var(--teal);color:var(--teal-dark)}
@@ -128,19 +128,24 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
 .opt-btn.correct{background:var(--green-light);border-color:var(--green);color:var(--green)}
 .opt-btn.wrong{background:var(--coral-light);border-color:var(--coral);color:var(--coral)}
 .opt-btn:disabled{cursor:default}
-.next-btn{width:100%;padding:13px;border:1.5px solid var(--purple);border-radius:var(--radius-sm);background:var(--purple-light);color:var(--purple-dark);font-size:15px;cursor:pointer;font-weight:500;letter-spacing:.3px}
+.next-btn{width:100%;padding:13px;border:1.5px solid var(--accent);border-radius:var(--radius-sm);background:var(--accent-light);color:var(--accent-dark);font-size:15px;cursor:pointer;font-weight:500;letter-spacing:.3px}
 .next-btn:active{transform:scale(.98)}
 
 /* ── 說明頁 ── */
 .help-section{margin-bottom:20px}
 .help-section h3{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:6px}
-.help-section h3 i{font-size:18px;color:var(--purple)}
+.help-section h3 i{font-size:18px;color:var(--accent)}
 .help-section p{font-size:13px;color:var(--ink2);line-height:1.8;margin-bottom:6px}
-.help-section .tip{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--ink2);line-height:1.7;border-left:3px solid var(--purple)}
+.help-section .tip{background:var(--surface2);border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--ink2);line-height:1.7;border-left:3px solid var(--accent)}
 .stat-row{display:flex;gap:8px;margin-bottom:20px}
 .stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;text-align:center}
-.stat-num{font-size:26px;font-weight:600;color:var(--purple)}
+.stat-num{font-size:26px;font-weight:600;color:var(--accent)}
 .stat-desc{font-size:11px;color:var(--ink3);margin-top:2px}
+
+.assoc-section{margin-bottom:10px}
+.assoc-label{font-size:12px;font-weight:600;margin-bottom:6px;padding:2px 0}
+.sem-label{color:var(--teal-dark)}
+.pho-label{color:var(--amber)}
 </style>
 </head>
 <body>
@@ -178,7 +183,7 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
   <div id="panel-quiz" class="panel content-area">
     <div class="qtype-row">
       <button class="qtype-btn on" onclick="setQuizType('part2char',this)">部件→猜字</button>
-      <button class="qtype-btn" onclick="setQuizType('char2part',this)">看字→選義符</button>
+      <button class="qtype-btn" onclick="setQuizType('char2part',this)">看字→選部首</button>
       <button class="qtype-btn" onclick="setQuizType('meaning',this)">看字→選意思</button>
     </div>
     <div class="score-row">
@@ -197,8 +202,8 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
       <h3><i class="ti ti-cards"></i>字卡瀏覽</h3>
       <p>點一下字卡，翻面看部件分析。</p>
       <div class="tip">
-        • <b>義符</b>（綠色）→ 表示意思的部件，例如「氵(水)」代表跟水有關<br>
-        • <b>聲符</b>（橘色）→ 提示讀音的部件<br>
+        • <b>部首</b>（綠色）→ 表示意思的部件，例如「氵(水)」代表跟水有關<br>
+        • <b>讀音部件</b>（橘色）→ 提示讀音的部件<br>
         • <b>結構</b>（紫色）→ 字的組合方式<br>
         • 點「查筆順」可連到教育部筆順網
       </div>
@@ -215,7 +220,7 @@ html,body{height:100%;background:#f7f6f3;font-family:-apple-system,BlinkMacSyste
       <p>三種題型輪著練習：</p>
       <div class="tip">
         • <b>部件→猜字</b>：看部件，選出包含該部件的字<br>
-        • <b>看字→選義符</b>：看到一個字，選出它的義符<br>
+        • <b>看字→選部首</b>：看到一個字，選出它的義符<br>
         • <b>看字→選意思</b>：選出正確的字義
       </div>
     </div>
@@ -499,14 +504,14 @@ const CHARS=[
   {c:"線",zy:"ㄒㄧㄢˋ",book:3,lesson:"3-08",parts:["糸","泉"],semantic:"糸",phonetic:"泉",meaning:"線條",struct:"左右"},
   {c:"細",zy:"ㄒㄧˋ",book:3,lesson:"3-09",parts:["糸","田"],semantic:"糸",phonetic:"田",meaning:"細小、仔細",struct:"左右"},
   {c:"興",zy:"ㄒㄧㄥˋ",book:3,lesson:"3-10",parts:["舁","同"],semantic:"舁",meaning:"興趣、高興",struct:"上下"},
-  {c:"閒",zy:"ㄒㄧㄢˊ",book:3,lesson:"3-11",parts:["門","木"],semantic:"門",meaning:"空閒",struct:"全包圍"},
+  {c:"閒",zy:"ㄒㄧㄢˊ",book:3,lesson:"3-11",parts:["門","木"],semantic:"門",meaning:"空閒",struct:"半包圍"},
   {c:"項",zy:"ㄒㄧㄤˋ",book:3,lesson:"3-12",parts:["工","頁"],semantic:"頁",phonetic:"工",meaning:"項目、頸項",struct:"左右"},
   {c:"始",zy:"ㄕˇ",book:3,lesson:"3-02",parts:["女","台"],semantic:"女",phonetic:"台",meaning:"開始",struct:"左右"},
   {c:"守",zy:"ㄕㄡˇ",book:3,lesson:"3-02",parts:["宀","寸"],semantic:"宀",meaning:"守護、遵守",struct:"上下"},
   {c:"身",zy:"ㄕㄣ",book:3,lesson:"3-02",parts:["身"],semantic:"身",meaning:"身體",struct:"獨體"},
   {c:"聲",zy:"ㄕㄥ",book:3,lesson:"3-03",parts:["殸","耳"],semantic:"耳",meaning:"聲音",struct:"上下"},
   {c:"沙",zy:"ㄕㄚ",book:3,lesson:"3-05",parts:["氵","少"],semantic:"氵",phonetic:"少",meaning:"沙子",struct:"左右"},
-  {c:"閃",zy:"ㄕㄢˇ",book:3,lesson:"3-05",parts:["門","人"],semantic:"門",meaning:"閃光",struct:"全包圍"},
+  {c:"閃",zy:"ㄕㄢˇ",book:3,lesson:"3-05",parts:["門","人"],semantic:"門",meaning:"閃光",struct:"半包圍"},
   {c:"食",zy:"ㄕˊ",book:3,lesson:"3-08",parts:["亼","良"],semantic:"亼",meaning:"食物、吃",struct:"上下"},
   {c:"師",zy:"ㄕ",book:3,lesson:"3-08",parts:["帀","師"],semantic:"帀",meaning:"老師",struct:"左右"},
   {c:"識",zy:"ㄕˊ",book:3,lesson:"3-10",parts:["言","戠"],semantic:"言",phonetic:"戠",meaning:"認識、知識",struct:"左右"},
@@ -591,7 +596,7 @@ const CHARS=[
   {c:"穿",zy:"ㄔㄨㄢ",book:3,lesson:"3-06",parts:["穴","牙"],semantic:"穴",meaning:"穿衣服",struct:"上下"},
   {c:"成",zy:"ㄔㄥˊ",book:3,lesson:"3-06",parts:["戊","丁"],semantic:"戊",meaning:"完成",struct:"獨體"},
   {c:"沖",zy:"ㄔㄨㄥ",book:3,lesson:"3-09",parts:["氵","中"],semantic:"氵",phonetic:"中",meaning:"沖洗",struct:"左右"},
-  {c:"闖",zy:"ㄔㄨㄤˇ",book:3,lesson:"3-11",parts:["門","馬"],semantic:"門",meaning:"闖入",struct:"全包圍"},
+  {c:"闖",zy:"ㄔㄨㄤˇ",book:3,lesson:"3-11",parts:["門","馬"],semantic:"門",meaning:"闖入",struct:"半包圍"},
   {c:"唱",zy:"ㄔㄤˋ",book:3,lesson:"3-12",parts:["口","昌"],semantic:"口",phonetic:"昌",meaning:"唱歌",struct:"左右"},
   {c:"近",zy:"ㄐㄧㄣˋ",book:3,lesson:"3-04",parts:["斤","辶"],semantic:"辶",phonetic:"斤",meaning:"接近",struct:"半包圍"},
   {c:"睛",zy:"ㄐㄧㄥ",book:3,lesson:"3-06",parts:["目","青"],semantic:"目",phonetic:"青",meaning:"眼睛",struct:"左右"},
@@ -689,7 +694,7 @@ const CHARS=[
   {c:"難",zy:"ㄋㄢˊ",book:4,lesson:"4-09",parts:["隹","堇"],semantic:"隹",phonetic:"堇",meaning:"困難",struct:"左右"},
   {c:"內",zy:"ㄋㄟˋ",book:4,lesson:"4-11",parts:["入"],semantic:"入",meaning:"內部",struct:"半包圍"},
   {c:"娘",zy:"ㄋㄧㄤˊ",book:4,lesson:"4-12",parts:["女","良"],semantic:"女",phonetic:"良",meaning:"姑娘",struct:"左右"},
-  {c:"鬧",zy:"ㄋㄠˋ",book:4,lesson:"4-12",parts:["門","市"],semantic:"門",phonetic:"市",meaning:"熱鬧",struct:"全包圍"},
+  {c:"鬧",zy:"ㄋㄠˋ",book:4,lesson:"4-12",parts:["門","市"],semantic:"門",phonetic:"市",meaning:"熱鬧",struct:"半包圍"},
   {c:"旅",zy:"ㄌㄩˇ",book:4,lesson:"4-01",parts:["方","旅"],semantic:"方",phonetic:"旅",meaning:"旅行",struct:"左右"},
   {c:"流",zy:"ㄌㄧㄡˊ",book:4,lesson:"4-02",parts:["氵","㐬"],semantic:"氵",phonetic:"㐬",meaning:"流動",struct:"左右"},
   {c:"浪",zy:"ㄌㄤˋ",book:4,lesson:"4-02",parts:["氵","良"],semantic:"氵",phonetic:"良",meaning:"浪花",struct:"左右"},
@@ -824,7 +829,7 @@ const CHARS=[
   {c:"本",zy:"ㄅㄣˇ",book:5,lesson:"5-03",parts:["木"],semantic:"木",meaning:"根本",struct:"獨體"},
   {c:"備",zy:"ㄅㄟˋ",book:5,lesson:"5-03",parts:["亻","備"],semantic:"亻",phonetic:"備",meaning:"準備",struct:"左右"},
   {c:"部",zy:"ㄅㄨˋ",book:5,lesson:"5-06",parts:["邑","咅"],semantic:"邑",phonetic:"咅",meaning:"部分",struct:"左右"},
-  {c:"閉",zy:"ㄅㄧˋ",book:5,lesson:"5-07",parts:["門","才"],semantic:"門",phonetic:"才",meaning:"關閉",struct:"全包圍"},
+  {c:"閉",zy:"ㄅㄧˋ",book:5,lesson:"5-07",parts:["門","才"],semantic:"門",phonetic:"才",meaning:"關閉",struct:"半包圍"},
   {c:"杯",zy:"ㄅㄟ",book:5,lesson:"5-08",parts:["木","不"],semantic:"木",phonetic:"不",meaning:"杯子",struct:"左右"},
   {c:"般",zy:"ㄅㄢ",book:5,lesson:"5-09",parts:["舟","殳"],semantic:"舟",phonetic:"殳",meaning:"一般",struct:"左右"},
   {c:"擺",zy:"ㄅㄞˇ",book:5,lesson:"5-11",parts:["扌","罷"],semantic:"扌",phonetic:"罷",meaning:"擺放",struct:"左右"},
@@ -1196,8 +1201,8 @@ function filterChars(){
         <div class="back-char">${ch.c}</div>
         <div class="back-zyin">${ch.zy}</div>
         <div class="parts-row">
-          ${ch.semantic?`<span class="tag sem">義：${partLabel(ch.semantic)}</span>`:''}
-          ${ch.phonetic?`<span class="tag pho">聲：${partLabel(ch.phonetic)}</span>`:''}
+          ${ch.semantic?`<span class="tag sem">部首：${partLabel(ch.semantic)}</span>`:''}
+          ${ch.phonetic?`<span class="tag pho">讀音：${partLabel(ch.phonetic)}</span>`:''}
           <span class="tag str">${ch.struct}</span>
         </div>
         <div class="card-meaning">${ch.meaning}</div>
@@ -1221,13 +1226,27 @@ function selectComp(p){
   selectedComp=p;
   const chars=ALL_PARTS[p]||[];
   const label=partLabel(p);
+  // 判斷這個部件是哪些字的「部首」vs「讀音部件」
+  const asSemantic=CHARS.filter((c,i,a)=>a.findIndex(x=>x.c===c.c)===i&&c.semantic===p).map(c=>c.c);
+  const asPhonetic=CHARS.filter((c,i,a)=>a.findIndex(x=>x.c===c.c)===i&&c.phonetic===p).map(c=>c.c);
+  function charBtn(c){
+    const info=CHARS.find(x=>x.c===c)||{zy:''};
+    return `<div class="fam-char" onclick="showCharDetail('${c}')"><span class="fam-ch">${c}</span><span class="fam-zy">${info.zy}</span></div>`;
+  }
+  const semHtml=asSemantic.length?`
+    <div class="assoc-section">
+      <div class="assoc-label sem-label">▌部首（表意）</div>
+      <div class="family-row">${asSemantic.map(charBtn).join('')}</div>
+    </div>`:'';
+  const phoHtml=asPhonetic.length?`
+    <div class="assoc-section">
+      <div class="assoc-label pho-label">▌讀音部件（表音）</div>
+      <div class="family-row">${asPhonetic.map(charBtn).join('')}</div>
+    </div>`:'';
   document.getElementById('comp-detail-area').innerHTML=`
     <div class="detail-box">
-      <div class="detail-title">「${label}」部件的字族（${chars.length} 個）</div>
-      <div class="family-row">${chars.map(c=>{
-        const info=CHARS.find(x=>x.c===c)||{zy:''};
-        return `<div class="fam-char" onclick="showCharDetail('${c}')"><span class="fam-ch">${c}</span><span class="fam-zy">${info.zy}</span></div>`;
-      }).join('')}</div>
+      <div class="detail-title">「${label}」的字族（共 ${chars.length} 個）</div>
+      ${semHtml}${phoHtml}
       <div class="detail-hint">點擊任一字，跳至字卡</div>
     </div>`;
   renderComponents();
@@ -1255,7 +1274,7 @@ function nextQuestion(){
     const opts=makeOpts(currentQ.c,pool.map(c=>c.c));
     html=`<div class="quiz-card">
       <div class="quiz-q">下列哪個字含有「${partLabel(currentQ.semantic)}」這個部件？</div>
-      <div style="font-size:20px;color:var(--ink2)">義符：${partLabel(currentQ.semantic)}${currentQ.phonetic?' ／ 聲符：'+partLabel(currentQ.phonetic):''}</div>
+      <div style="font-size:20px;color:var(--ink2)">部首：${partLabel(currentQ.semantic)}${currentQ.phonetic?' ／ 讀音部件：'+partLabel(currentQ.phonetic):''}</div>
     </div>
     <div class="opts two-col">${opts.map(o=>`<button class="opt-btn" onclick="checkAns('${o}','${currentQ.c}',this)">${o}</button>`).join('')}</div>
     <button class="next-btn" style="display:none" id="q-next" onclick="nextQuestion()">下一題 →</button>`;
@@ -1264,7 +1283,7 @@ function nextQuestion(){
     const correct=currentQ.semantic;
     const opts=makeOpts(correct,allP);
     html=`<div class="quiz-card">
-      <div class="quiz-q">這個字的義符（部件）是什麼？</div>
+      <div class="quiz-q">這個字的部首是什麼？</div>
       <div class="quiz-big">${currentQ.c}</div>
       <div class="quiz-hint">${currentQ.zy} ／ ${currentQ.struct}結構</div>
     </div>
